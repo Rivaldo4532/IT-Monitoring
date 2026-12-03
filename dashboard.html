@@ -1,0 +1,193 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>IT Monitoring Dashboard | Inventec PSG</title>
+
+    <link rel="stylesheet" href="dashboard.css">
+</head>
+
+<body>
+
+    <div class="dashboard">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+
+            <div class="sidebar-brand">
+                <h2>INVENTEC <span>PSG</span></h2>
+                <p>IT MONITORING</p>
+            </div>
+
+            <div class="sidebar-divider"></div>
+
+            <!-- NAVIGATION -->
+            <nav class="sidebar-menu">
+
+                <a href="dashboard.html" class="active">
+                    <span>▦</span>
+                    Dashboard
+                </a>
+
+                <a href="daily-report.html">
+                    <span>▤</span>
+                    Daily Report
+                </a>
+
+                <a href="daily-report.html#incidents">
+                    <span>⚠</span>
+                    Incident Log
+                </a>
+
+                <a href="daily-report.html#export">
+                    <span>⇩</span>
+                    Export Report
+                </a>
+
+            </nav>
+
+            <!-- SIDEBAR FOOTER -->
+            <div class="sidebar-footer">
+                <span>CIM / FIS</span>
+                <p>IT Monitoring System</p>
+                <small>Inventec PSG</small>
+            </div>
+
+        </aside>
+
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+
+            <!-- TOPBAR -->
+            <header class="topbar">
+
+                <div>
+                    <h1>Dashboard</h1>
+                    <p>IT Monitoring · Operational Overview</p>
+                </div>
+
+                <div class="user-info">
+
+                    <span>IT</span>
+
+                    <div>
+                        <strong>IT Technician</strong>
+                        <small>Inventec PSG</small>
+                    </div>
+
+                </div>
+
+            </header>
+
+
+            <!-- WELCOME SECTION -->
+            <section class="welcome-section">
+
+                <div>
+                    <span class="section-label">CIM / FIS OPERATIONS</span>
+
+                    <h2>Welcome to IT Monitoring</h2>
+
+                    <p>
+                        Manage daily inspections, document incidents
+                        and generate operational reports.
+                    </p>
+                </div>
+
+            </section>
+
+
+            <!-- INFORMATION CARDS -->
+            <section class="dashboard-cards">
+
+                <div class="info-card">
+
+                    <span class="card-label">WORKING SHIFTS</span>
+
+                    <h3>03</h3>
+
+                    <p>Available shifts</p>
+
+                </div>
+
+
+                <div class="info-card">
+
+                    <span class="card-label">INSPECTION AREAS</span>
+
+                    <h3>16</h3>
+
+                    <p>Operational areas</p>
+
+                </div>
+
+
+                <div class="info-card">
+
+                    <span class="card-label">INSPECTION ROUNDS</span>
+
+                    <h3>06</h3>
+
+                    <p>Rounds per shift</p>
+
+                </div>
+
+            </section>
+
+
+            <!-- DAILY REPORT -->
+            <section class="report-section">
+
+               
+
+                <div class="report-content">
+
+                    <h2>Daily Operational Report</h2>
+
+                    <p>
+                        Start a new report, complete your inspections
+                        and document any operational incidents.
+                    </p>
+
+                    <small>
+                        Complete · Review · Export
+                    </small>
+
+                </div>
+
+                <button
+                    id="newReportButton"
+                    onclick="window.location.href='daily-report.html'">
+
+                    + New Daily Report
+
+                </button>
+
+            </section>
+
+
+           
+
+            <!-- FOOTER -->
+            <footer class="main-footer">
+
+                <p>
+                    IT Monitoring System · Inventec PSG · CIM / FIS
+                </p>
+
+                <span>Operational Reporting Tool</span>
+
+            </footer>
+
+        </main>
+
+    </div>
+
+</body>
+
+</html>

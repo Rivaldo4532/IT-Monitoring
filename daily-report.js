@@ -27,9 +27,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const TECHNICIANS = {
         "First Shift": [
-            "Daniela Guizar",
-            "Oscar Chavez",
-            "Samuel Garcia"
+            "Daniela Huizar",
+            "Oscar Martinez",
+            "Samuel Bentancur"
         ],
         "Second Shift": [
             "Daniel Castro",

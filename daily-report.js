@@ -22,10 +22,9 @@ document.addEventListener("DOMContentLoaded", () => {
         "PAK-B",
         "REPAIR",
         "SHIPPING",
-        "FRU"
-        "OLAS"
-        "OLCS"
-    
+        "FRU",
+        "OLAS",
+        "OLCS",
     ];
 
     const TECHNICIANS = {

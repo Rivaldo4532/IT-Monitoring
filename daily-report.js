@@ -7,7 +7,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // ==========================================
 
     const AREAS = [
-        "RCTO HYBRYDA",
+        "PAK HYBRYDA",
         "FA - HYBRUDA",
         "RCTO PAK",
         "RCTO FA",
@@ -20,16 +20,19 @@ document.addEventListener("DOMContentLoaded", () => {
         "FA-B",
         "PAK-A",
         "PAK-B",
-        "REPARACION",
+        "REPAIR",
         "SHIPPING",
         "FRU"
+        "OLAS"
+        "OLCS"
+    
     ];
 
     const TECHNICIANS = {
         "First Shift": [
             "Daniela Huizar",
             "Oscar Martinez",
-            "Samuel Bentancur"
+            "Samuel Bentancurt"
         ],
         "Second Shift": [
             "Daniel Castro",

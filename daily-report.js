@@ -24,8 +24,7 @@ document.addEventListener("DOMContentLoaded", () => {
         "SHIPPING",
         "FRU",
         "OLAS",
-        "OLCS"
-    ];
+        "OLCS" ];
 
     const TECHNICIANS = {
         "First Shift": [

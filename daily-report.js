@@ -2,10 +2,15 @@
 document.addEventListener("DOMContentLoaded", () => {
     "use strict";
 
+    // =====================================================
+    // CONFIGURATION
+    // =====================================================
+
     const AREAS = [
-        "PAK HYBRYDA", "FA - HYBRUDA", "RCTO PAK", "RCTO FA", "BODING LINE",
-        "POLY ROOM", "POLY LINEA", "DOCKING A", "DOCKING B", "FA-A", "FA-B",
-        "PAK-A", "PAK-B", "REPAIR", "SHIPPING", "FRU", "OLAS", "OLCS"
+        "PAK HYBRYDA", "FA - HYBRUDA", "RCTO PAK", "RCTO FA",
+        "BODING LINE", "POLY ROOM", "POLY LINEA", "DOCKING A",
+        "DOCKING B", "FA-A", "FA-B", "PAK-A", "PAK-B",
+        "REPAIR", "SHIPPING", "FRU", "OLAS", "OLCS"
     ];
 
     const CATEGORIES = [
@@ -28,23 +33,34 @@ document.addEventListener("DOMContentLoaded", () => {
         ]
     };
 
+    // ORIGINAL ROUND SCHEDULES - DO NOT CHANGE
     const ROUND_SCHEDULES = {
         "First Shift": [
-            "06:00 AM", "07:30 AM", "09:00 AM",
-            "11:00 AM", "01:00 PM", "03:30 PM"
+            "06:00 AM",
+            "07:30 AM",
+            "09:00 AM",
+            "11:00 AM",
+            "01:00 PM",
+            "03:30 PM"
         ],
         "Second Shift": [
-            "03:30 PM", "05:00 PM", "07:00 PM",
-            "09:00 PM", "11:00 PM", "11:55 PM"
+            "03:30 PM",
+            "05:00 PM",
+            "07:00 PM",
+            "09:00 PM",
+            "11:00 PM",
+            "11:55 PM"
         ],
         "Third Shift": [
-            "12:00 AM", "01:00 AM", "02:00 AM",
-            "03:30 AM", "04:30 AM", "06:00 AM"
+            "12:00 AM",
+            "01:00 AM",
+            "02:00 AM",
+            "03:30 AM",
+            "04:30 AM",
+            "06:00 AM"
         ]
     };
 
-    // STATUS OPTIONS
-    // En las casillas solamente se muestran las iniciales.
     const STATUS_OPTIONS = [
         { value: "G", label: "G" },
         { value: "W", label: "W" },
@@ -53,6 +69,9 @@ document.addEventListener("DOMContentLoaded", () => {
         { value: "N", label: "N" },
         { value: "NR", label: "NR" }
     ];
+
+    const JSON_FORMAT = "inventec-it-monitoring-report";
+    const JSON_VERSION = 1;
 
     let findings = [];
 
@@ -124,22 +143,45 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // =====================================================
-    // SHIFT AND ROUND SCHEDULE
+    // ROUND HEADERS - FIXED
     // =====================================================
 
     function updateRoundHeaders() {
         const schedule = ROUND_SCHEDULES[shift.value] || [];
-        const headers = inspectionTableHead.querySelectorAll("th");
+
+        if (!inspectionTableHead) return;
+
+        // Always rebuild the complete header.
+        // This prevents missing or misplaced round hours.
+
+        let headerRow = inspectionTableHead.querySelector("tr");
+
+        if (!headerRow) {
+            inspectionTableHead.innerHTML = "<tr></tr>";
+            headerRow = inspectionTableHead.querySelector("tr");
+        }
+
+        headerRow.innerHTML = "";
+
+        const areaHeader = document.createElement("th");
+        areaHeader.textContent = "Operational Area";
+        headerRow.appendChild(areaHeader);
 
         for (let i = 1; i <= 6; i++) {
-            if (!headers[i]) continue;
+            const th = document.createElement("th");
 
-            headers[i].innerHTML = `
-                <span>Round ${i}</span>
-                <small class="round-time">
-                    ${schedule[i - 1] || "Select shift"}
-                </small>
-            `;
+            const title = document.createElement("span");
+            title.textContent = `Round ${i}`;
+
+            const time = document.createElement("small");
+            time.className = "round-time";
+            time.textContent = schedule[i - 1] || "Select shift";
+
+            th.appendChild(title);
+            th.appendChild(document.createElement("br"));
+            th.appendChild(time);
+
+            headerRow.appendChild(th);
         }
     }
 
@@ -151,9 +193,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (!selectedShift || !TECHNICIANS[selectedShift]) {
             technician.disabled = true;
-            technician.innerHTML =
-                '<option value="">Select shift first</option>';
-
+            technician.add(new Option("Select shift first", ""));
             updateRoundHeaders();
             return;
         }
@@ -179,7 +219,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function populateDropdown(select, values, placeholder) {
         select.innerHTML = "";
-
         select.add(new Option(placeholder, ""));
 
         values.forEach(value => {
@@ -199,12 +238,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
             const areaCell = document.createElement("td");
             areaCell.textContent = area;
-
             row.appendChild(areaCell);
 
             for (let round = 1; round <= 6; round++) {
                 const cell = document.createElement("td");
-
                 const select = document.createElement("select");
 
                 select.className = "status-select";
@@ -222,7 +259,6 @@ document.addEventListener("DOMContentLoaded", () => {
                 });
 
                 select.value = "N";
-
                 applyStatusColor(select);
 
                 select.addEventListener("change", () => {
@@ -242,6 +278,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
             inspectionTableBody.appendChild(row);
         });
+
+        // Ensure headers are synchronized with the selected shift.
+        updateRoundHeaders();
     }
 
     // =====================================================
@@ -294,7 +333,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
         findingCategory.value = "";
         findingDuration.value = "";
-
         findingDescription.value = "";
         findingAction.value = "";
     }
@@ -337,23 +375,18 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
         }
 
-        const finding = {
+        findings.push({
             id: Date.now() + Math.random(),
-
             source: findingSource.value,
-            area: area,
+            area,
             round: findingRound.value,
             time: findingTime.value,
-
             severity: findingSeverity.value,
-            category: category,
+            category,
             durationMinutes: Number(durationRaw),
-
-            description: description,
+            description,
             action: findingAction.value.trim()
-        };
-
-        findings.push(finding);
+        });
 
         renderFindings();
         clearFindingForm();
@@ -365,7 +398,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function removeFinding(id) {
         findings = findings.filter(item => item.id !== id);
-
         renderFindings();
     }
 
@@ -392,7 +424,9 @@ document.addEventListener("DOMContentLoaded", () => {
                 const severityLabel =
                     finding.severity === "C"
                         ? "CRITICAL"
-                        : "WARNING";
+                        : finding.severity === "W"
+                            ? "WARNING"
+                            : "UPDATE";
 
                 const roundLabel = finding.round
                     ? `Round ${finding.round}`
@@ -405,9 +439,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 card.innerHTML = `
                     <summary class="finding-card-summary">
-
                         <div class="finding-card-header">
-
                             <div>
                                 <div class="finding-card-title">
                                     ${escapeHTML(finding.area)}
@@ -433,18 +465,15 @@ document.addEventListener("DOMContentLoaded", () => {
                             <span class="finding-badge ${finding.severity}">
                                 ${severityLabel}
                             </span>
-
                         </div>
 
                         <div class="finding-expand-label">
                             <span class="expand-closed">＋ View details</span>
                             <span class="expand-open">－ Hide details</span>
                         </div>
-
                     </summary>
 
                     <div class="finding-details-content">
-
                         <p>
                             <strong>Category:</strong>
                             ${escapeHTML(finding.category)}
@@ -462,10 +491,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
                         <p class="finding-action">
                             <strong>Action Taken:</strong><br>
-                            ${
-                                finding.action
-                                    ? escapeHTML(finding.action)
-                                    : "No action recorded."
+                            ${finding.action
+                                ? escapeHTML(finding.action)
+                                : "No action recorded."
                             }
                         </p>
 
@@ -477,7 +505,6 @@ document.addEventListener("DOMContentLoaded", () => {
                                 Remove Finding
                             </button>
                         </div>
-
                     </div>
                 `;
 
@@ -522,14 +549,18 @@ document.addEventListener("DOMContentLoaded", () => {
 
             const rounds = Array.from(
                 row.querySelectorAll(".status-select"),
-                select => ({
-                    round: Number(select.dataset.round),
-                    status: select.value,
-                    time:
-                        ROUND_SCHEDULES[shift.value]?.[
-                            Number(select.dataset.round) - 1
-                        ] || ""
-                })
+                select => {
+                    const roundNumber = Number(select.dataset.round);
+
+                    return {
+                        round: roundNumber,
+                        status: select.value,
+                        time:
+                            ROUND_SCHEDULES[shift.value]?.[
+                                roundNumber - 1
+                            ] || ""
+                    };
+                }
             );
 
             inspection.push({
@@ -543,11 +574,8 @@ document.addEventListener("DOMContentLoaded", () => {
             shift: shift.value,
             clockNumber: clockNumber.value.trim(),
             technician: technician.value,
-
             inspection,
-
             findings: findings.map(item => ({ ...item })),
-
             summary: $("summary").value.trim(),
             pending: $("pending").value.trim(),
             observations: $("observations").value.trim()
@@ -591,7 +619,6 @@ document.addEventListener("DOMContentLoaded", () => {
     // =====================================================
 
     function buildPdfHTML(data) {
-
         const legend = [
             ["G", "Good"],
             ["W", "Warning"],
@@ -599,44 +626,37 @@ document.addEventListener("DOMContentLoaded", () => {
             ["U", "Update"],
             ["N", "Not Checked"],
             ["NR", "Not Running"]
-        ]
-            .map(([code, label]) => `
-                <span class="legend-item">
-                    <b class="status-${code}">
-                        ${code}
-                    </b>
-                    ${label}
-                </span>
-            `)
-            .join("");
+        ].map(([code, label]) => `
+            <span class="legend-item">
+                <b class="status-${code}">${code}</b>
+                ${label}
+            </span>
+        `).join("");
 
-        const roundHeaders = (
-            ROUND_SCHEDULES[data.shift] || []
-        )
-            .map((time, index) => `
+        const schedule = ROUND_SCHEDULES[data.shift] || [];
+
+        const roundHeaders = Array.from(
+            { length: 6 },
+            (_, index) => `
                 <th>
                     R${index + 1}
                     <br>
-                    <small>${time}</small>
+                    <small>${escapeHTML(schedule[index] || "")}</small>
                 </th>
-            `)
-            .join("");
+            `
+        ).join("");
 
-        const inspectionRows = data.inspection
-            .map(area => `
-                <tr>
-                    <td>
-                        <strong>${escapeHTML(area.area)}</strong>
+        const inspectionRows = data.inspection.map(area => `
+            <tr>
+                <td><strong>${escapeHTML(area.area)}</strong></td>
+
+                ${area.rounds.map(round => `
+                    <td class="status-${escapeHTML(round.status)}">
+                        ${escapeHTML(round.status)}
                     </td>
-
-                    ${area.rounds.map(round => `
-                        <td class="status-${escapeHTML(round.status)}">
-                            ${escapeHTML(round.status)}
-                        </td>
-                    `).join("")}
-                </tr>
-            `)
-            .join("");
+                `).join("")}
+            </tr>
+        `).join("");
 
         const warningCount = data.findings.filter(
             item => item.severity === "W"
@@ -657,26 +677,27 @@ document.addEventListener("DOMContentLoaded", () => {
                     </td>
 
                     <td>
-                        ${
-                            item.round
-                                ? `Round ${escapeHTML(item.round)}`
-                                : "Manual"
+                        ${item.round
+                            ? `Round ${escapeHTML(item.round)}`
+                            : "Manual"
                         }
                         <small>${escapeHTML(formatTime(item.time))}</small>
                     </td>
 
                     <td>
-                        <span class="severity severity-${item.severity}">
-                            ${item.severity === "C" ? "CRITICAL" : "WARNING"}
+                        <span class="severity severity-${escapeHTML(item.severity)}">
+                            ${item.severity === "C"
+                                ? "CRITICAL"
+                                : item.severity === "W"
+                                    ? "WARNING"
+                                    : "UPDATE"
+                            }
                         </span>
                     </td>
 
                     <td>${escapeHTML(item.category)}</td>
-
-                    <td>${item.durationMinutes}</td>
-
+                    <td>${escapeHTML(item.durationMinutes)}</td>
                     <td>${escapeHTML(item.description)}</td>
-
                     <td>${escapeHTML(item.action || "No action recorded.")}</td>
                 </tr>
             `).join("")
@@ -689,370 +710,347 @@ document.addEventListener("DOMContentLoaded", () => {
             `;
 
         return `
-            <!DOCTYPE html>
-            <html lang="en">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Daily Operational Report</title>
 
-            <head>
-                <meta charset="UTF-8">
-                <title>Daily Operational Report</title>
+<style>
+@page {
+    size: A4 landscape;
+    margin: 8mm;
+}
 
-                <style>
-                    @page {
-                        size: A4 landscape;
-                        margin: 8mm;
-                    }
+* {
+    box-sizing: border-box;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+}
 
-                    * {
-                        box-sizing: border-box;
-                        -webkit-print-color-adjust: exact !important;
-                        print-color-adjust: exact !important;
-                    }
+body {
+    font-family: Arial, sans-serif;
+    color: #202631;
+    margin: 0;
+    font-size: 8px;
+    line-height: 1.3;
+}
 
-                    body {
-                        font-family: Arial, sans-serif;
-                        color: #202631;
-                        margin: 0;
-                        font-size: 8px;
-                        line-height: 1.3;
-                    }
+.header {
+    display: flex;
+    justify-content: space-between;
+    border-bottom: 3px solid #d90012;
+    padding-bottom: 7px;
+}
 
-                    .header {
-                        display: flex;
-                        justify-content: space-between;
-                        border-bottom: 3px solid #d90012;
-                        padding-bottom: 7px;
-                    }
+.red {
+    color: #d90012;
+    font-weight: bold;
+    font-size: 9px;
+    letter-spacing: .8px;
+}
 
-                    .red {
-                        color: #d90012;
-                        font-weight: bold;
-                        font-size: 9px;
-                        letter-spacing: .8px;
-                    }
+h1 {
+    font-size: 19px;
+    margin: 3px 0;
+}
 
-                    h1 {
-                        font-size: 19px;
-                        margin: 3px 0;
-                    }
+.muted, small {
+    color: #657080;
+}
 
-                    .muted,
-                    small {
-                        color: #657080;
-                    }
+.right {
+    text-align: right;
+    font-weight: bold;
+}
 
-                    .right {
-                        text-align: right;
-                        font-weight: bold;
-                    }
+.meta {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 7px;
+    margin: 9px 0;
+}
 
-                    .meta {
-                        display: grid;
-                        grid-template-columns: repeat(4, 1fr);
-                        gap: 7px;
-                        margin: 9px 0;
-                    }
+.meta div {
+    border: 1px solid #dce1e8;
+    padding: 5px 7px;
+}
 
-                    .meta div {
-                        border: 1px solid #dce1e8;
-                        padding: 5px 7px;
-                    }
+.meta span {
+    display: block;
+    color: #657080;
+    font-size: 7px;
+    font-weight: bold;
+}
 
-                    .meta span {
-                        display: block;
-                        color: #657080;
-                        font-size: 7px;
-                        font-weight: bold;
-                    }
+h2 {
+    font-size: 11px;
+    margin: 12px 0 5px;
+    padding-bottom: 4px;
+    border-bottom: 1px solid #d9dee5;
+}
 
-                    h2 {
-                        font-size: 11px;
-                        margin: 12px 0 5px;
-                        padding-bottom: 4px;
-                        border-bottom: 1px solid #d9dee5;
-                    }
+.legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 5px 0 7px;
+}
 
-                    .legend {
-                        display: flex;
-                        flex-wrap: wrap;
-                        gap: 10px;
-                        margin: 5px 0 7px;
-                    }
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
 
-                    .legend-item {
-                        display: flex;
-                        align-items: center;
-                        gap: 4px;
-                    }
+.legend-item b {
+    display: inline-block;
+    min-width: 22px;
+    padding: 3px 5px;
+    text-align: center;
+    border-radius: 3px;
+}
 
-                    .legend-item b {
-                        display: inline-block;
-                        min-width: 22px;
-                        padding: 3px 5px;
-                        text-align: center;
-                        border-radius: 3px;
-                    }
+table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+}
 
-                    table {
-                        width: 100%;
-                        border-collapse: collapse;
-                        table-layout: fixed;
-                    }
+th, td {
+    border: 1px solid #dce1e8;
+    padding: 4px;
+    vertical-align: middle;
+    overflow-wrap: anywhere;
+}
 
-                    th,
-                    td {
-                        border: 1px solid #dce1e8;
-                        padding: 4px;
-                        vertical-align: middle;
-                        overflow-wrap: anywhere;
-                    }
+th {
+    background: #f1f3f6;
+    font-size: 7px;
+    text-align: center;
+}
 
-                    th {
-                        background: #f1f3f6;
-                        font-size: 7px;
-                        text-align: center;
-                    }
+.inspection td {
+    text-align: center;
+}
 
-                    .inspection td {
-                        text-align: center;
-                    }
+.inspection td:first-child {
+    text-align: left;
+    width: 19%;
+}
 
-                    .inspection td:first-child {
-                        text-align: left;
-                        width: 19%;
-                    }
+.status-G {
+    background: #e5f5ec;
+    color: #16834b;
+}
 
-                    .status-G {
-                        background: #e5f5ec;
-                        color: #16834b;
-                    }
+.status-W {
+    background: #fff3d5;
+    color: #a66b00;
+}
 
-                    .status-W {
-                        background: #fff3d5;
-                        color: #a66b00;
-                    }
+.status-C {
+    background: #fde8e8;
+    color: #c62828;
+}
 
-                    .status-C {
-                        background: #fde8e8;
-                        color: #c62828;
-                    }
+.status-U {
+    background: #e5f1fc;
+    color: #28629b;
+}
 
-                    .status-U {
-                        background: #e5f1fc;
-                        color: #28629b;
-                    }
+.status-N {
+    background: #edf0f3;
+    color: #657080;
+}
 
-                    .status-N {
-                        background: #edf0f3;
-                        color: #657080;
-                    }
+.status-NR {
+    background: #e8eaed;
+    color: #515b68;
+}
 
-                    .status-NR {
-                        background: #e8eaed;
-                        color: #515b68;
-                    }
+.stats {
+    display: flex;
+    gap: 15px;
+    margin: 5px 0 7px;
+}
 
-                    .stats {
-                        display: flex;
-                        gap: 15px;
-                        margin: 5px 0 7px;
-                    }
+.findings td {
+    font-size: 7px;
+}
 
-                    .findings td {
-                        font-size: 7px;
-                    }
+.findings th {
+    text-align: left;
+}
 
-                    .findings th {
-                        text-align: left;
-                    }
+.findings th:nth-child(1) { width: 3%; }
+.findings th:nth-child(2) { width: 13%; }
+.findings th:nth-child(3) { width: 10%; }
+.findings th:nth-child(4) { width: 9%; }
+.findings th:nth-child(5) { width: 10%; }
+.findings th:nth-child(6) { width: 7%; }
+.findings th:nth-child(7) { width: 25%; }
+.findings th:nth-child(8) { width: 23%; }
 
-                    .findings th:nth-child(1) { width: 3%; }
-                    .findings th:nth-child(2) { width: 13%; }
-                    .findings th:nth-child(3) { width: 10%; }
-                    .findings th:nth-child(4) { width: 9%; }
-                    .findings th:nth-child(5) { width: 10%; }
-                    .findings th:nth-child(6) { width: 7%; }
-                    .findings th:nth-child(7) { width: 25%; }
-                    .findings th:nth-child(8) { width: 23%; }
+.findings small {
+    display: block;
+    margin-top: 2px;
+}
 
-                    .findings small {
-                        display: block;
-                        margin-top: 2px;
-                    }
+.severity {
+    padding: 3px 5px;
+    border-radius: 3px;
+    font-weight: bold;
+    white-space: nowrap;
+}
 
-                    .severity {
-                        padding: 3px 5px;
-                        border-radius: 3px;
-                        font-weight: bold;
-                        white-space: nowrap;
-                    }
+.severity-W {
+    background: #fff3d5;
+    color: #a66b00;
+}
 
-                    .severity-W {
-                        background: #fff3d5;
-                        color: #a66b00;
-                    }
+.severity-C {
+    background: #fde8e8;
+    color: #c62828;
+}
 
-                    .severity-C {
-                        background: #fde8e8;
-                        color: #c62828;
-                    }
+.summary {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 7px;
+}
 
-                    .summary {
-                        display: grid;
-                        grid-template-columns: repeat(3, 1fr);
-                        gap: 7px;
-                    }
+.summary div {
+    border: 1px solid #dce1e8;
+    padding: 6px;
+    min-height: 42px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
 
-                    .summary div {
-                        border: 1px solid #dce1e8;
-                        padding: 6px;
-                        min-height: 42px;
-                        white-space: pre-wrap;
-                        overflow-wrap: anywhere;
-                    }
+.summary b {
+    display: block;
+    margin-bottom: 4px;
+}
 
-                    .summary b {
-                        display: block;
-                        margin-bottom: 4px;
-                    }
+footer {
+    margin-top: 10px;
+    border-top: 1px solid #ddd;
+    padding-top: 5px;
+    color: #657080;
+    display: flex;
+    justify-content: space-between;
+    font-size: 7px;
+}
 
-                    footer {
-                        margin-top: 10px;
-                        border-top: 1px solid #ddd;
-                        padding-top: 5px;
-                        color: #657080;
-                        display: flex;
-                        justify-content: space-between;
-                        font-size: 7px;
-                    }
+tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+}
+</style>
+</head>
 
-                    tr {
-                        break-inside: avoid;
-                        page-break-inside: avoid;
-                    }
-                </style>
-            </head>
+<body>
 
-            <body>
+<header class="header">
+    <div>
+        <div class="red">INVENTEC PSG · CIM / FIS</div>
+        <h1>Daily Operational Report</h1>
+        <div class="muted">IT Monitoring · Daily Inspection</div>
+    </div>
 
-                <header class="header">
-                    <div>
-                        <div class="red">INVENTEC PSG · CIM / FIS</div>
-                        <h1>Daily Operational Report</h1>
-                        <div class="muted">IT Monitoring · Daily Inspection</div>
-                    </div>
+    <div class="right">
+        IT MONITORING
+        <small>Shift Inspection Record</small>
+    </div>
+</header>
 
-                    <div class="right">
-                        IT MONITORING
-                        <small>Shift Inspection Record</small>
-                    </div>
-                </header>
+<section class="meta">
+    <div>
+        <span>REPORT DATE</span>
+        <b>${escapeHTML(formatDate(data.date))}</b>
+    </div>
 
-                <section class="meta">
-                    <div>
-                        <span>REPORT DATE</span>
-                        <b>${escapeHTML(formatDate(data.date))}</b>
-                    </div>
+    <div>
+        <span>WORKING SHIFT</span>
+        <b>${escapeHTML(data.shift)}</b>
+    </div>
 
-                    <div>
-                        <span>WORKING SHIFT</span>
-                        <b>${escapeHTML(data.shift)}</b>
-                    </div>
+    <div>
+        <span>CLOCK NUMBER</span>
+        <b>${escapeHTML(data.clockNumber)}</b>
+    </div>
 
-                    <div>
-                        <span>CLOCK NUMBER</span>
-                        <b>${escapeHTML(data.clockNumber)}</b>
-                    </div>
+    <div>
+        <span>TECHNICIAN</span>
+        <b>${escapeHTML(data.technician)}</b>
+    </div>
+</section>
 
-                    <div>
-                        <span>TECHNICIAN</span>
-                        <b>${escapeHTML(data.technician)}</b>
-                    </div>
-                </section>
+<h2>01 · Operational Area Inspection</h2>
 
-                <h2>01 · Operational Area Inspection</h2>
+<div class="legend">${legend}</div>
 
-                <div class="legend">
-                    ${legend}
-                </div>
+<table class="inspection">
+    <thead>
+        <tr>
+            <th>Operational Area</th>
+            ${roundHeaders}
+        </tr>
+    </thead>
+    <tbody>${inspectionRows}</tbody>
+</table>
 
-                <table class="inspection">
-                    <thead>
-                        <tr>
-                            <th>Operational Area</th>
-                            ${roundHeaders}
-                        </tr>
-                    </thead>
+<h2>02 · Findings & Incident Tracking</h2>
 
-                    <tbody>
-                        ${inspectionRows}
-                    </tbody>
-                </table>
+<div class="stats">
+    <span>Total Findings: <b>${data.findings.length}</b></span>
+    <span style="color:#a66b00">Warnings: <b>${warningCount}</b></span>
+    <span style="color:#c62828">Critical: <b>${criticalCount}</b></span>
+</div>
 
-                <h2>02 · Findings & Incident Tracking</h2>
+<table class="findings">
+    <thead>
+        <tr>
+            <th>#</th>
+            <th>Operational Area</th>
+            <th>Round / Time</th>
+            <th>Level</th>
+            <th>Category</th>
+            <th>Duration (min)</th>
+            <th>Description / Finding</th>
+            <th>Action Taken</th>
+        </tr>
+    </thead>
+    <tbody>${findingRows}</tbody>
+</table>
 
-                <div class="stats">
-                    <span>
-                        Total Findings:
-                        <b>${data.findings.length}</b>
-                    </span>
+<h2>03 · Shift Summary</h2>
 
-                    <span style="color:#a66b00">
-                        Warnings:
-                        <b>${warningCount}</b>
-                    </span>
+<div class="summary">
+    <div>
+        <b>General Summary</b>
+        ${escapeHTML(data.summary || "No summary provided.")}
+    </div>
 
-                    <span style="color:#c62828">
-                        Critical:
-                        <b>${criticalCount}</b>
-                    </span>
-                </div>
+    <div>
+        <b>Pending Activities</b>
+        ${escapeHTML(data.pending || "No pending activities reported.")}
+    </div>
 
-                <table class="findings">
-                    <thead>
-                        <tr>
-                            <th>#</th>
-                            <th>Operational Area</th>
-                            <th>Round / Time</th>
-                            <th>Level</th>
-                            <th>Category</th>
-                            <th>Duration (min)</th>
-                            <th>Description / Finding</th>
-                            <th>Action Taken</th>
-                        </tr>
-                    </thead>
+    <div>
+        <b>Additional Observations</b>
+        ${escapeHTML(data.observations || "No additional observations.")}
+    </div>
+</div>
 
-                    <tbody>
-                        ${findingRows}
-                    </tbody>
-                </table>
+<footer>
+    <span>IT Monitoring System · Inventec PSG · CIM / FIS</span>
+    <span>Generated locally by IT Monitoring</span>
+</footer>
 
-                <h2>03 · Shift Summary</h2>
-
-                <div class="summary">
-                    <div>
-                        <b>General Summary</b>
-                        ${escapeHTML(data.summary || "No summary provided.")}
-                    </div>
-
-                    <div>
-                        <b>Pending Activities</b>
-                        ${escapeHTML(data.pending || "No pending activities reported.")}
-                    </div>
-
-                    <div>
-                        <b>Additional Observations</b>
-                        ${escapeHTML(data.observations || "No additional observations.")}
-                    </div>
-                </div>
-
-                <footer>
-                    <span>IT Monitoring System · Inventec PSG · CIM / FIS</span>
-                    <span>Generated locally by IT Monitoring</span>
-                </footer>
-
-            </body>
-            </html>
-        `;
+</body>
+</html>`;
     }
 
     // =====================================================
@@ -1084,7 +1082,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // =====================================================
-    // EXPORT REAL EXCEL WORKBOOK (.XLSX)
+    // EXPORT EXCEL
     // =====================================================
 
     function exportExcel() {
@@ -1101,36 +1099,26 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const workbook = XLSX.utils.book_new();
 
-        // SHEET 1: REPORT SUMMARY
-
         const summaryRows = [
             ["IT MONITORING - DAILY OPERATIONAL REPORT"],
-
             ["Report Date", data.date],
             ["Working Shift", data.shift],
             ["Clock Number", data.clockNumber],
             ["Technician", data.technician],
-
             ["Total Findings", data.findings.length],
-
             [
                 "Warnings",
                 data.findings.filter(item => item.severity === "W").length
             ],
-
             [
                 "Critical",
                 data.findings.filter(item => item.severity === "C").length
             ],
-
             [],
-
             ["General Summary", data.summary],
             ["Pending Activities", data.pending],
             ["Additional Observations", data.observations]
         ];
-
-        // SHEET 2: INSPECTION DATA
 
         const inspectionRows = [[
             "ReportDate",
@@ -1158,9 +1146,7 @@ document.addEventListener("DOMContentLoaded", () => {
             });
         });
 
-        // SHEET 3: FINDINGS DATA
-
-        const findingHeaders = [
+        const findingRows = [[
             "ReportDate",
             "Shift",
             "ClockNumber",
@@ -1174,9 +1160,7 @@ document.addEventListener("DOMContentLoaded", () => {
             "DurationMinutes",
             "Description",
             "ActionTaken"
-        ];
-
-        const findingRows = [findingHeaders];
+        ]];
 
         data.findings.forEach(item => {
             findingRows.push([
@@ -1188,7 +1172,11 @@ document.addEventListener("DOMContentLoaded", () => {
                 item.area,
                 item.round ? Number(item.round) : "",
                 item.time,
-                item.severity === "C" ? "Critical" : item.severity === "W" ? "Warning" : "Update",
+                item.severity === "C"
+                    ? "Critical"
+                    : item.severity === "W"
+                        ? "Warning"
+                        : "Update",
                 item.category,
                 item.durationMinutes,
                 item.description,
@@ -1196,18 +1184,9 @@ document.addEventListener("DOMContentLoaded", () => {
             ]);
         });
 
-        // CREATE WORKSHEETS
-
-        const summarySheet =
-            XLSX.utils.aoa_to_sheet(summaryRows);
-
-        const inspectionSheet =
-            XLSX.utils.aoa_to_sheet(inspectionRows);
-
-        const findingsSheet =
-            XLSX.utils.aoa_to_sheet(findingRows);
-
-        // COLUMN WIDTHS
+        const summarySheet = XLSX.utils.aoa_to_sheet(summaryRows);
+        const inspectionSheet = XLSX.utils.aoa_to_sheet(inspectionRows);
+        const findingsSheet = XLSX.utils.aoa_to_sheet(findingRows);
 
         summarySheet["!cols"] = [
             { wch: 25 },
@@ -1241,8 +1220,6 @@ document.addEventListener("DOMContentLoaded", () => {
             { wch: 45 }
         ];
 
-        // ADD SHEETS TO WORKBOOK
-
         XLSX.utils.book_append_sheet(
             workbook,
             summarySheet,
@@ -1261,12 +1238,234 @@ document.addEventListener("DOMContentLoaded", () => {
             "Findings Data"
         );
 
-        // DOWNLOAD EXCEL FILE
-
         XLSX.writeFile(
             workbook,
             `IT-Monitoring-Report-${data.date || getLocalDate()}.xlsx`
         );
+    }
+
+    // =====================================================
+    // JSON EXPORT
+    // =====================================================
+
+    function exportJSON() {
+        const data = collectReportData();
+
+        if (!validateReport(data)) return;
+
+        const payload = {
+            format: JSON_FORMAT,
+            version: JSON_VERSION,
+            exportedAt: new Date().toISOString(),
+            report: data
+        };
+
+        const blob = new Blob(
+            [JSON.stringify(payload, null, 2)],
+            { type: "application/json" }
+        );
+
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+
+        link.href = url;
+        link.download = `IT-Monitoring-Report-${data.date}.json`;
+
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+
+        URL.revokeObjectURL(url);
+    }
+
+    // =====================================================
+    // JSON VALIDATION
+    // =====================================================
+
+    function validateImportedReport(payload) {
+        if (
+            !payload ||
+            payload.format !== JSON_FORMAT ||
+            payload.version !== JSON_VERSION ||
+            !payload.report
+        ) {
+            throw new Error("Invalid report file or unsupported version.");
+        }
+
+        const data = payload.report;
+
+        if (
+            typeof data.date !== "string" ||
+            typeof data.shift !== "string" ||
+            typeof data.clockNumber !== "string" ||
+            typeof data.technician !== "string" ||
+            !Array.isArray(data.inspection) ||
+            !Array.isArray(data.findings)
+        ) {
+            throw new Error("The report file is missing required information.");
+        }
+
+        if (
+            data.shift &&
+            !Object.prototype.hasOwnProperty.call(ROUND_SCHEDULES, data.shift)
+        ) {
+            throw new Error("The report contains an invalid shift.");
+        }
+
+        if (
+            data.technician &&
+            data.shift &&
+            !TECHNICIANS[data.shift].includes(data.technician)
+        ) {
+            throw new Error("The technician does not belong to the selected shift.");
+        }
+
+        const importedAreas = new Set();
+
+        data.inspection.forEach(area => {
+            if (
+                !area ||
+                !AREAS.includes(area.area) ||
+                importedAreas.has(area.area) ||
+                !Array.isArray(area.rounds)
+            ) {
+                throw new Error("The inspection data contains an invalid area.");
+            }
+
+            importedAreas.add(area.area);
+
+            if (area.rounds.length !== 6) {
+                throw new Error("Every area must contain exactly 6 rounds.");
+            }
+
+            const importedRounds = new Set();
+
+            area.rounds.forEach(round => {
+                if (
+                    !round ||
+                    !Number.isInteger(Number(round.round)) ||
+                    Number(round.round) < 1 ||
+                    Number(round.round) > 6 ||
+                    importedRounds.has(Number(round.round)) ||
+                    !STATUS_OPTIONS.some(status => status.value === round.status)
+                ) {
+                    throw new Error("The report contains an invalid round or status.");
+                }
+
+                importedRounds.add(Number(round.round));
+            });
+        });
+
+        if (importedAreas.size !== AREAS.length) {
+            throw new Error("The report must contain all 18 operational areas.");
+        }
+
+        data.findings.forEach(item => {
+            if (
+                !item ||
+                !AREAS.includes(item.area) ||
+                !CATEGORIES.includes(item.category) ||
+                !["W", "C", "U"].includes(item.severity) ||
+                typeof item.description !== "string" ||
+                !item.description.trim() ||
+                !Number.isFinite(Number(item.durationMinutes)) ||
+                Number(item.durationMinutes) < 0
+            ) {
+                throw new Error("The report contains an invalid finding.");
+            }
+        });
+
+        return data;
+    }
+
+    // =====================================================
+    // APPLY IMPORTED REPORT
+    // =====================================================
+
+    function applyImportedReport(data) {
+        reportDate.value = data.date || "";
+        shift.value = data.shift || "";
+
+        updateTechnicians();
+
+        clockNumber.value = data.clockNumber || "";
+        technician.value = data.technician || "";
+
+        // Restore inspection values without triggering finding forms.
+        document.querySelectorAll(".status-select").forEach(select => {
+            const area = data.inspection.find(
+                item => item.area === select.dataset.area
+            );
+
+            const round = area?.rounds.find(
+                item => Number(item.round) === Number(select.dataset.round)
+            );
+
+            if (round) {
+                select.value = round.status;
+                applyStatusColor(select);
+            }
+        });
+
+        // Restore findings.
+        findings = data.findings.map(item => ({
+            id: Number.isFinite(Number(item.id)) && item.id !== null
+                ? Number(item.id)
+                : Date.now() + Math.random(),
+
+            source: item.source || "Manual Report",
+            area: item.area,
+            round: item.round ? String(item.round) : "",
+            time: item.time || "",
+            severity: item.severity,
+            category: item.category,
+            durationMinutes: Number(item.durationMinutes),
+            description: item.description,
+            action: item.action || ""
+        }));
+
+        $("summary").value = data.summary || "";
+        $("pending").value = data.pending || "";
+        $("observations").value = data.observations || "";
+
+        clearFindingForm();
+        renderFindings();
+        updateRoundHeaders();
+    }
+
+    // =====================================================
+    // IMPORT JSON FILE
+    // =====================================================
+
+    function importJSONFile(file) {
+        if (!file) return;
+
+        const reader = new FileReader();
+
+        reader.onload = event => {
+            try {
+                const payload = JSON.parse(event.target.result);
+                const data = validateImportedReport(payload);
+
+                const confirmed = confirm(
+                    "Importing this report will replace the information currently displayed. Continue?"
+                );
+
+                if (!confirmed) return;
+
+                applyImportedReport(data);
+
+                alert("Report imported successfully.");
+            } catch (error) {
+                alert(`Unable to import report:\n${error.message}`);
+            }
+        };
+
+        reader.onerror = () => {
+            alert("The selected file could not be read.");
+        };
+
+        reader.readAsText(file);
     }
 
     // =====================================================
@@ -1291,6 +1490,31 @@ document.addEventListener("DOMContentLoaded", () => {
 
     $("exportExcel").addEventListener("click", exportExcel);
 
+    // JSON buttons - required in daily-report.html
+    const exportJsonButton = $("exportJson");
+    const importJsonButton = $("importJson");
+    const importJsonFile = $("importJsonFile");
+
+    if (exportJsonButton) {
+        exportJsonButton.addEventListener("click", exportJSON);
+    }
+
+    if (importJsonButton && importJsonFile) {
+        importJsonButton.addEventListener("click", () => {
+            importJsonFile.click();
+        });
+
+        importJsonFile.addEventListener("change", () => {
+            const file = importJsonFile.files[0];
+
+            if (file) {
+                importJSONFile(file);
+            }
+
+            importJsonFile.value = "";
+        });
+    }
+
     // =====================================================
     // INITIALIZATION
     // =====================================================
@@ -1313,10 +1537,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
     buildInspectionTable();
 
+    updateTechnicians();
+
     updateRoundHeaders();
 
     updateFindingCounters();
 
     renderFindings();
-
 });

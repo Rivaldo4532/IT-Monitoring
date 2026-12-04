@@ -1,3 +1,4 @@
+
 document.addEventListener("DOMContentLoaded", () => {
     "use strict";
 
@@ -42,7 +43,16 @@ document.addEventListener("DOMContentLoaded", () => {
         ]
     };
 
-    const STATUS_OPTIONS = ["G", "W", "C", "N", "N/A"];
+    // STATUS OPTIONS
+    // En las casillas solamente se muestran las iniciales.
+    const STATUS_OPTIONS = [
+        { value: "G", label: "G" },
+        { value: "W", label: "W" },
+        { value: "C", label: "C" },
+        { value: "U", label: "U" },
+        { value: "N", label: "N" },
+        { value: "NR", label: "NR" }
+    ];
 
     let findings = [];
 
@@ -67,7 +77,6 @@ document.addEventListener("DOMContentLoaded", () => {
     const findingAction = $("findingAction");
 
     const findingsList = $("findingsList");
-
 
     // =====================================================
     // DATE AND TIME HELPERS
@@ -113,7 +122,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
         return `${String(number % 12 || 12).padStart(2, "0")}:${minutes} ${number >= 12 ? "PM" : "AM"}`;
     }
-
 
     // =====================================================
     // SHIFT AND ROUND SCHEDULE
@@ -165,7 +173,6 @@ document.addEventListener("DOMContentLoaded", () => {
         updateRoundHeaders();
     }
 
-
     // =====================================================
     // DROPDOWNS
     // =====================================================
@@ -179,7 +186,6 @@ document.addEventListener("DOMContentLoaded", () => {
             select.add(new Option(value, value));
         });
     }
-
 
     // =====================================================
     // INSPECTION TABLE
@@ -212,7 +218,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 );
 
                 STATUS_OPTIONS.forEach(status => {
-                    select.add(new Option(status, status));
+                    select.add(new Option(status.label, status.value));
                 });
 
                 select.value = "N";
@@ -238,20 +244,23 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
+    // =====================================================
+    // STATUS COLORS
+    // =====================================================
+
     function applyStatusColor(select) {
         select.classList.remove(
             "status-G",
             "status-W",
             "status-C",
+            "status-U",
             "status-N",
+            "status-NR",
             "status-NA"
         );
 
-        select.classList.add(
-            `status-${select.value === "N/A" ? "NA" : select.value}`
-        );
+        select.classList.add(`status-${select.value}`);
     }
-
 
     // =====================================================
     // PREPARE FINDING FROM INSPECTION ROUND
@@ -272,7 +281,6 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-
     // =====================================================
     // CLEAR FINDING FORM
     // =====================================================
@@ -290,7 +298,6 @@ document.addEventListener("DOMContentLoaded", () => {
         findingDescription.value = "";
         findingAction.value = "";
     }
-
 
     // =====================================================
     // ADD FINDING
@@ -352,7 +359,6 @@ document.addEventListener("DOMContentLoaded", () => {
         clearFindingForm();
     }
 
-
     // =====================================================
     // REMOVE FINDING
     // =====================================================
@@ -362,7 +368,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
         renderFindings();
     }
-
 
     // =====================================================
     // RENDER FINDINGS
@@ -483,7 +488,6 @@ document.addEventListener("DOMContentLoaded", () => {
         updateFindingCounters();
     }
 
-
     // =====================================================
     // FINDING COUNTERS
     // =====================================================
@@ -502,7 +506,6 @@ document.addEventListener("DOMContentLoaded", () => {
         $("totalFindingCount").textContent = findings.length;
         $("overviewFindings").textContent = findings.length;
     }
-
 
     // =====================================================
     // COLLECT REPORT DATA
@@ -551,7 +554,6 @@ document.addEventListener("DOMContentLoaded", () => {
         };
     }
 
-
     // =====================================================
     // VALIDATE REPORT
     // =====================================================
@@ -584,7 +586,6 @@ document.addEventListener("DOMContentLoaded", () => {
         return true;
     }
 
-
     // =====================================================
     // BUILD PDF
     // =====================================================
@@ -595,12 +596,13 @@ document.addEventListener("DOMContentLoaded", () => {
             ["G", "Good"],
             ["W", "Warning"],
             ["C", "Critical"],
+            ["U", "Update"],
             ["N", "Not Checked"],
-            ["N/A", "Not Applicable"]
+            ["NR", "Not Running"]
         ]
             .map(([code, label]) => `
                 <span class="legend-item">
-                    <b class="status-${code.replace("/", "")}">
+                    <b class="status-${code}">
                         ${code}
                     </b>
                     ${label}
@@ -628,7 +630,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     </td>
 
                     ${area.rounds.map(round => `
-                        <td class="status-${round.status.replace("/", "")}">
+                        <td class="status-${escapeHTML(round.status)}">
                             ${escapeHTML(round.status)}
                         </td>
                     `).join("")}
@@ -771,6 +773,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
                     .legend {
                         display: flex;
+                        flex-wrap: wrap;
                         gap: 10px;
                         margin: 5px 0 7px;
                     }
@@ -779,6 +782,14 @@ document.addEventListener("DOMContentLoaded", () => {
                         display: flex;
                         align-items: center;
                         gap: 4px;
+                    }
+
+                    .legend-item b {
+                        display: inline-block;
+                        min-width: 22px;
+                        padding: 3px 5px;
+                        text-align: center;
+                        border-radius: 3px;
                     }
 
                     table {
@@ -825,14 +836,19 @@ document.addEventListener("DOMContentLoaded", () => {
                         color: #c62828;
                     }
 
+                    .status-U {
+                        background: #e5f1fc;
+                        color: #28629b;
+                    }
+
                     .status-N {
                         background: #edf0f3;
                         color: #657080;
                     }
 
-                    .status-NA {
-                        background: #e5f1fc;
-                        color: #28629b;
+                    .status-NR {
+                        background: #e8eaed;
+                        color: #515b68;
                     }
 
                     .stats {
@@ -1039,7 +1055,6 @@ document.addEventListener("DOMContentLoaded", () => {
         `;
     }
 
-
     // =====================================================
     // EXPORT PDF
     // =====================================================
@@ -1068,7 +1083,6 @@ document.addEventListener("DOMContentLoaded", () => {
         };
     }
 
-
     // =====================================================
     // EXPORT REAL EXCEL WORKBOOK (.XLSX)
     // =====================================================
@@ -1087,10 +1101,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const workbook = XLSX.utils.book_new();
 
-
-        // -------------------------------------------------
         // SHEET 1: REPORT SUMMARY
-        // -------------------------------------------------
 
         const summaryRows = [
             ["IT MONITORING - DAILY OPERATIONAL REPORT"],
@@ -1119,11 +1130,7 @@ document.addEventListener("DOMContentLoaded", () => {
             ["Additional Observations", data.observations]
         ];
 
-
-        // -------------------------------------------------
         // SHEET 2: INSPECTION DATA
-        // One row per area and round
-        // -------------------------------------------------
 
         const inspectionRows = [[
             "ReportDate",
@@ -1151,11 +1158,7 @@ document.addEventListener("DOMContentLoaded", () => {
             });
         });
 
-
-        // -------------------------------------------------
         // SHEET 3: FINDINGS DATA
-        // Structured columns for future SQL import
-        // -------------------------------------------------
 
         const findingHeaders = [
             "ReportDate",
@@ -1185,7 +1188,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 item.area,
                 item.round ? Number(item.round) : "",
                 item.time,
-                item.severity === "C" ? "Critical" : "Warning",
+                item.severity === "C" ? "Critical" : item.severity === "W" ? "Warning" : "Update",
                 item.category,
                 item.durationMinutes,
                 item.description,
@@ -1193,10 +1196,7 @@ document.addEventListener("DOMContentLoaded", () => {
             ]);
         });
 
-
-        // -------------------------------------------------
         // CREATE WORKSHEETS
-        // -------------------------------------------------
 
         const summarySheet =
             XLSX.utils.aoa_to_sheet(summaryRows);
@@ -1207,10 +1207,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const findingsSheet =
             XLSX.utils.aoa_to_sheet(findingRows);
 
-
-        // -------------------------------------------------
         // COLUMN WIDTHS
-        // -------------------------------------------------
 
         summarySheet["!cols"] = [
             { wch: 25 },
@@ -1244,10 +1241,7 @@ document.addEventListener("DOMContentLoaded", () => {
             { wch: 45 }
         ];
 
-
-        // -------------------------------------------------
         // ADD SHEETS TO WORKBOOK
-        // -------------------------------------------------
 
         XLSX.utils.book_append_sheet(
             workbook,
@@ -1267,17 +1261,13 @@ document.addEventListener("DOMContentLoaded", () => {
             "Findings Data"
         );
 
-
-        // -------------------------------------------------
         // DOWNLOAD EXCEL FILE
-        // -------------------------------------------------
 
         XLSX.writeFile(
             workbook,
             `IT-Monitoring-Report-${data.date || getLocalDate()}.xlsx`
         );
     }
-
 
     // =====================================================
     // EVENT LISTENERS
@@ -1300,7 +1290,6 @@ document.addEventListener("DOMContentLoaded", () => {
     $("exportPdf").addEventListener("click", exportPDF);
 
     $("exportExcel").addEventListener("click", exportExcel);
-
 
     // =====================================================
     // INITIALIZATION

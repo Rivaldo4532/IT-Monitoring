@@ -1,3 +1,4 @@
+
 :root {
     --red: #d90012;
     --red-dark: #a90010;
@@ -426,9 +427,16 @@ button, input, select, textarea {
     background: var(--gray-bg);
 }
 
-.not-applicable {
+/* UPDATE */
+.update {
     color: #28629b;
     background: #e5f1fc;
+}
+
+/* NOT RUNNING */
+.not-running {
+    color: #515b68;
+    background: #e8eaed;
 }
 
 .table-container {
@@ -533,10 +541,18 @@ button, input, select, textarea {
     border-color: #d9dee5;
 }
 
-.status-select.status-NA {
+/* UPDATE STATUS */
+.status-select.status-U {
     color: #28629b;
     background: #e5f1fc;
     border-color: #c5dced;
+}
+
+/* NOT RUNNING STATUS */
+.status-select.status-NR {
+    color: #515b68;
+    background: #e8eaed;
+    border-color: #cdd2d9;
 }
 
 .table-note,
@@ -956,6 +972,16 @@ button, input, select, textarea {
         min-width: 0;
         padding: 3px 0;
         font-size: 8px;
+    }
+
+    .status-select.status-G,
+    .status-select.status-W,
+    .status-select.status-C,
+    .status-select.status-N,
+    .status-select.status-U,
+    .status-select.status-NR {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
     }
 
     .finding-card {

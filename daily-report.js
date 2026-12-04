@@ -33,7 +33,7 @@ document.addEventListener("DOMContentLoaded", () => {
         ]
     };
 
-    // ORIGINAL ROUND SCHEDULES - DO NOT CHANGE
+    // ROUND SCHEDULES
     const ROUND_SCHEDULES = {
         "First Shift": [
             "06:00 AM",
@@ -44,19 +44,16 @@ document.addEventListener("DOMContentLoaded", () => {
             "03:30 PM"
         ],
         "Second Shift": [
-            "03:30 PM",
-            "05:00 PM",
-            "07:00 PM",
-            "09:00 PM",
-            "11:00 PM",
+            "04:00 PM",
+            "06:00 PM",
+            "08:00 PM",
+            "10:00 PM",
             "11:55 PM"
         ],
         "Third Shift": [
             "12:00 AM",
-            "01:00 AM",
             "02:00 AM",
-            "03:30 AM",
-            "04:30 AM",
+            "04:00 AM",
             "06:00 AM"
         ]
     };
@@ -142,17 +139,24 @@ document.addEventListener("DOMContentLoaded", () => {
         return `${String(number % 12 || 12).padStart(2, "0")}:${minutes} ${number >= 12 ? "PM" : "AM"}`;
     }
 
+    // If no shift is selected, First Shift is used as preview.
+    function getRoundCount(selectedShift = shift.value) {
+        return (
+            ROUND_SCHEDULES[selectedShift]?.length ||
+            ROUND_SCHEDULES["First Shift"].length
+        );
+    }
+
     // =====================================================
-    // ROUND HEADERS - FIXED
+    // ROUND HEADERS
     // =====================================================
 
     function updateRoundHeaders() {
-        const schedule = ROUND_SCHEDULES[shift.value] || [];
+        const schedule =
+            ROUND_SCHEDULES[shift.value] ||
+            ROUND_SCHEDULES["First Shift"];
 
         if (!inspectionTableHead) return;
-
-        // Always rebuild the complete header.
-        // This prevents missing or misplaced round hours.
 
         let headerRow = inspectionTableHead.querySelector("tr");
 
@@ -167,21 +171,40 @@ document.addEventListener("DOMContentLoaded", () => {
         areaHeader.textContent = "Operational Area";
         headerRow.appendChild(areaHeader);
 
-        for (let i = 1; i <= 6; i++) {
+        schedule.forEach((time, index) => {
             const th = document.createElement("th");
 
             const title = document.createElement("span");
-            title.textContent = `Round ${i}`;
+            title.textContent = `Round ${index + 1}`;
 
-            const time = document.createElement("small");
-            time.className = "round-time";
-            time.textContent = schedule[i - 1] || "Select shift";
+            const timeLabel = document.createElement("small");
+            timeLabel.className = "round-time";
+            timeLabel.textContent = time;
 
             th.appendChild(title);
             th.appendChild(document.createElement("br"));
-            th.appendChild(time);
+            th.appendChild(timeLabel);
 
             headerRow.appendChild(th);
+        });
+    }
+
+    function updateFindingRoundOptions() {
+        if (!findingRound) return;
+
+        // Do not assign rounds until the user selects a shift.
+        const count = shift.value ? getRoundCount() : 0;
+        const previous = Number(findingRound.value);
+
+        findingRound.innerHTML = "";
+        findingRound.add(new Option("Not linked to a round", ""));
+
+        for (let i = 1; i <= count; i++) {
+            findingRound.add(new Option(`Round ${i}`, String(i)));
+        }
+
+        if (previous >= 1 && previous <= count) {
+            findingRound.value = String(previous);
         }
     }
 
@@ -194,23 +217,27 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!selectedShift || !TECHNICIANS[selectedShift]) {
             technician.disabled = true;
             technician.add(new Option("Select shift first", ""));
-            updateRoundHeaders();
-            return;
+        } else {
+            technician.disabled = false;
+            technician.add(new Option("Select technician", ""));
+
+            TECHNICIANS[selectedShift].forEach(name => {
+                technician.add(new Option(name, name));
+            });
+
+            if (TECHNICIANS[selectedShift].includes(previous)) {
+                technician.value = previous;
+            }
         }
 
-        technician.disabled = false;
-
-        technician.add(new Option("Select technician", ""));
-
-        TECHNICIANS[selectedShift].forEach(name => {
-            technician.add(new Option(name, name));
-        });
-
-        if (TECHNICIANS[selectedShift].includes(previous)) {
-            technician.value = previous;
-        }
-
+        updateFindingRoundOptions();
         updateRoundHeaders();
+
+        const overviewRounds = $("overviewRounds");
+
+        if (overviewRounds) {
+            overviewRounds.textContent = getRoundCount();
+        }
     }
 
     // =====================================================
@@ -218,6 +245,8 @@ document.addEventListener("DOMContentLoaded", () => {
     // =====================================================
 
     function populateDropdown(select, values, placeholder) {
+        if (!select) return;
+
         select.innerHTML = "";
         select.add(new Option(placeholder, ""));
 
@@ -231,7 +260,11 @@ document.addEventListener("DOMContentLoaded", () => {
     // =====================================================
 
     function buildInspectionTable() {
+        if (!inspectionTableBody) return;
+
         inspectionTableBody.innerHTML = "";
+
+        const roundCount = getRoundCount();
 
         AREAS.forEach((area, areaIndex) => {
             const row = document.createElement("tr");
@@ -240,7 +273,7 @@ document.addEventListener("DOMContentLoaded", () => {
             areaCell.textContent = area;
             row.appendChild(areaCell);
 
-            for (let round = 1; round <= 6; round++) {
+            for (let round = 1; round <= roundCount; round++) {
                 const cell = document.createElement("td");
                 const select = document.createElement("select");
 
@@ -264,10 +297,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 select.addEventListener("change", () => {
                     applyStatusColor(select);
 
-                    if (
-                        select.value === "W" ||
-                        select.value === "C"
-                    ) {
+                    if (select.value === "W" || select.value === "C") {
                         prepareFindingFromInspection(select);
                     }
                 });
@@ -279,7 +309,6 @@ document.addEventListener("DOMContentLoaded", () => {
             inspectionTableBody.appendChild(row);
         });
 
-        // Ensure headers are synchronized with the selected shift.
         updateRoundHeaders();
     }
 
@@ -308,7 +337,12 @@ document.addEventListener("DOMContentLoaded", () => {
     function prepareFindingFromInspection(select) {
         findingSource.value = "Inspection Round";
         findingArea.value = select.dataset.area;
-        findingRound.value = select.dataset.round;
+
+        // Only link a round when a shift is selected.
+        findingRound.value = shift.value
+            ? select.dataset.round
+            : "";
+
         findingSeverity.value = select.value;
         findingTime.value = getLocalTime();
 
@@ -406,6 +440,8 @@ document.addEventListener("DOMContentLoaded", () => {
     // =====================================================
 
     function renderFindings() {
+        if (!findingsList) return;
+
         findingsList.innerHTML = "";
 
         if (!findings.length) {
@@ -635,13 +671,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const schedule = ROUND_SCHEDULES[data.shift] || [];
 
-        const roundHeaders = Array.from(
-            { length: 6 },
-            (_, index) => `
+        const roundHeaders = schedule.map(
+            (time, index) => `
                 <th>
                     R${index + 1}
                     <br>
-                    <small>${escapeHTML(schedule[index] || "")}</small>
+                    <small>${escapeHTML(time)}</small>
                 </th>
             `
         ).join("");
@@ -1306,7 +1341,6 @@ tr {
         }
 
         if (
-            data.shift &&
             !Object.prototype.hasOwnProperty.call(ROUND_SCHEDULES, data.shift)
         ) {
             throw new Error("The report contains an invalid shift.");
@@ -1314,12 +1348,12 @@ tr {
 
         if (
             data.technician &&
-            data.shift &&
             !TECHNICIANS[data.shift].includes(data.technician)
         ) {
             throw new Error("The technician does not belong to the selected shift.");
         }
 
+        const expectedRounds = ROUND_SCHEDULES[data.shift].length;
         const importedAreas = new Set();
 
         data.inspection.forEach(area => {
@@ -1334,30 +1368,40 @@ tr {
 
             importedAreas.add(area.area);
 
-            if (area.rounds.length !== 6) {
-                throw new Error("Every area must contain exactly 6 rounds.");
+            if (area.rounds.length !== expectedRounds) {
+                throw new Error(
+                    `Every area must contain exactly ${expectedRounds} rounds for ${data.shift}.`
+                );
             }
 
             const importedRounds = new Set();
 
             area.rounds.forEach(round => {
+                const roundNumber = Number(round?.round);
+
                 if (
                     !round ||
-                    !Number.isInteger(Number(round.round)) ||
-                    Number(round.round) < 1 ||
-                    Number(round.round) > 6 ||
-                    importedRounds.has(Number(round.round)) ||
+                    !Number.isInteger(roundNumber) ||
+                    roundNumber < 1 ||
+                    roundNumber > expectedRounds ||
+                    importedRounds.has(roundNumber) ||
                     !STATUS_OPTIONS.some(status => status.value === round.status)
                 ) {
                     throw new Error("The report contains an invalid round or status.");
                 }
 
-                importedRounds.add(Number(round.round));
+                importedRounds.add(roundNumber);
             });
+
+            if (importedRounds.size !== expectedRounds) {
+                throw new Error("One or more inspection rounds are missing.");
+            }
         });
 
         if (importedAreas.size !== AREAS.length) {
-            throw new Error("The report must contain all 18 operational areas.");
+            throw new Error(
+                `The report must contain all ${AREAS.length} operational areas.`
+            );
         }
 
         data.findings.forEach(item => {
@@ -1373,6 +1417,17 @@ tr {
             ) {
                 throw new Error("The report contains an invalid finding.");
             }
+
+            if (
+                item.round &&
+                (
+                    !Number.isInteger(Number(item.round)) ||
+                    Number(item.round) < 1 ||
+                    Number(item.round) > expectedRounds
+                )
+            ) {
+                throw new Error("A finding is linked to a round that does not exist in this shift.");
+            }
         });
 
         return data;
@@ -1387,6 +1442,7 @@ tr {
         shift.value = data.shift || "";
 
         updateTechnicians();
+        buildInspectionTable();
 
         clockNumber.value = data.clockNumber || "";
         technician.value = data.technician || "";
@@ -1431,6 +1487,7 @@ tr {
         clearFindingForm();
         renderFindings();
         updateRoundHeaders();
+        updateFindingRoundOptions();
     }
 
     // =====================================================
@@ -1472,7 +1529,10 @@ tr {
     // EVENT LISTENERS
     // =====================================================
 
-    shift.addEventListener("change", updateTechnicians);
+    shift.addEventListener("change", () => {
+        updateTechnicians();
+        buildInspectionTable();
+    });
 
     $("saveFinding").addEventListener("click", addFinding);
 
@@ -1487,10 +1547,8 @@ tr {
     });
 
     $("exportPdf").addEventListener("click", exportPDF);
-
     $("exportExcel").addEventListener("click", exportExcel);
 
-    // JSON buttons - required in daily-report.html
     const exportJsonButton = $("exportJson");
     const importJsonButton = $("importJson");
     const importJsonFile = $("importJsonFile");
@@ -1520,7 +1578,6 @@ tr {
     // =====================================================
 
     reportDate.value = getLocalDate();
-
     findingTime.value = getLocalTime();
 
     populateDropdown(
@@ -1535,13 +1592,11 @@ tr {
         "Select incident category"
     );
 
-    buildInspectionTable();
-
     updateTechnicians();
 
-    updateRoundHeaders();
+    // Always build the inspection table, even without a selected shift.
+    buildInspectionTable();
 
     updateFindingCounters();
-
     renderFindings();
 });

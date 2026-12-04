@@ -11,47 +11,125 @@
 <body>
 <div class="app-layout">
     <aside class="sidebar">
-        <div class="brand"><h2>INVENTEC <span>PSG</span></h2><p>IT MONITORING</p></div>
+        <div class="brand">
+            <h2>INVENTEC <span>PSG</span></h2>
+            <p>IT MONITORING</p>
+        </div>
+
         <nav class="sidebar-menu">
             <a href="dashboard.html">▦ &nbsp; Dashboard</a>
             <a href="daily-report.html" class="active">▤ &nbsp; Daily Report</a>
             <a href="#findings">⚠ &nbsp; Findings & Incidents</a>
             <a href="#export">⇩ &nbsp; Export Report</a>
         </nav>
-        <div class="sidebar-footer"><strong>CIM / FIS</strong><span>IT Monitoring System</span><small>Inventec PSG</small></div>
+
+        <div class="sidebar-footer">
+            <strong>CIM / FIS</strong>
+            <span>IT Monitoring System</span>
+            <small>Inventec PSG</small>
+        </div>
     </aside>
 
     <main class="main-content">
         <header class="topbar">
-            <div><h1>Daily Operational Report</h1><p>IT Monitoring · Daily Inspection</p></div>
-            <div class="user-tag"><span class="user-icon">IT</span><div><strong>IT Technician</strong><small>Inventec PSG</small></div></div>
+            <div>
+                <h1>Daily Operational Report</h1>
+                <p>IT Monitoring · Daily Inspection</p>
+            </div>
+            <div class="user-tag">
+                <span class="user-icon">IT</span>
+                <div>
+                    <strong>IT Technician</strong>
+                    <small>Inventec PSG</small>
+                </div>
+            </div>
         </header>
 
         <section class="welcome-grid">
-            <div class="welcome-copy"><span class="eyebrow">DAILY INSPECTION FORM</span><h2>New Inspection Report</h2><p>Record the operational condition of each area, document incidents and prepare your shift report.</p></div>
+            <div class="welcome-copy">
+                <span class="eyebrow">DAILY INSPECTION FORM</span>
+                <h2>New Inspection Report</h2>
+                <p>Record the operational condition of each area, document incidents and prepare your shift report.</p>
+            </div>
+
             <aside class="overview-panel">
-                <div class="overview-heading"><div><span class="overview-kicker">SHIFT OVERVIEW</span><h3>Inspection Summary</h3></div><span class="overview-indicator">LIVE</span></div>
-                <div class="overview-stats">
-                    <div class="overview-stat"><strong id="overviewAreas">18</strong><span>Operational Areas</span></div>
-                    <div class="overview-stat"><strong>6</strong><span>Inspection Rounds</span></div>
-                    <div class="overview-stat"><strong id="overviewFindings">0</strong><span>Recorded Findings</span></div>
+                <div class="overview-heading">
+                    <div>
+                        <span class="overview-kicker">SHIFT OVERVIEW</span>
+                        <h3>Inspection Summary</h3>
+                    </div>
+                    <span class="overview-indicator">LIVE</span>
                 </div>
-                <div class="overview-message"><span class="overview-message-icon">!</span><p>Keep this page open during your inspection. Export your PDF and Excel before closing or refreshing the page.</p></div>
+
+                <div class="overview-stats">
+                    <div class="overview-stat">
+                        <strong id="overviewAreas">18</strong>
+                        <span>Operational Areas</span>
+                    </div>
+                    <div class="overview-stat">
+                        <strong>6</strong>
+                        <span>Inspection Rounds</span>
+                    </div>
+                    <div class="overview-stat">
+                        <strong id="overviewFindings">0</strong>
+                        <span>Recorded Findings</span>
+                    </div>
+                </div>
+
+                <div class="overview-message">
+                    <span class="overview-message-icon">!</span>
+                    <p>Keep this page open during your inspection. Export your PDF, Excel or JSON before closing or refreshing the page.</p>
+                </div>
             </aside>
         </section>
 
         <section class="form-section">
-            <div class="section-heading"><span class="section-number">01</span><div><h3>Shift Information</h3><p>Enter your shift and technician information in order.</p></div></div>
+            <div class="section-heading">
+                <span class="section-number">01</span>
+                <div>
+                    <h3>Shift Information</h3>
+                    <p>Enter your shift and technician information in order.</p>
+                </div>
+            </div>
+
             <div class="form-grid">
-                <div class="form-group"><label for="reportDate">Report Date</label><input type="date" id="reportDate" required></div>
-                <div class="form-group"><label for="shift">Working Shift</label><select id="shift" required><option value="">Select shift</option><option value="First Shift">First Shift</option><option value="Second Shift">Second Shift</option><option value="Third Shift">Third Shift</option></select></div>
-                <div class="form-group"><label for="clockNumber">Clock Number</label><input type="text" id="clockNumber" placeholder="Enter clock number" required></div>
-                <div class="form-group"><label for="technician">Technician Name</label><select id="technician" required disabled><option value="">Select shift first</option></select></div>
+                <div class="form-group">
+                    <label for="reportDate">Report Date</label>
+                    <input type="date" id="reportDate" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="shift">Working Shift</label>
+                    <select id="shift" required>
+                        <option value="">Select shift</option>
+                        <option value="First Shift">First Shift</option>
+                        <option value="Second Shift">Second Shift</option>
+                        <option value="Third Shift">Third Shift</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="clockNumber">Clock Number</label>
+                    <input type="text" id="clockNumber" placeholder="Enter clock number" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="technician">Technician Name</label>
+                    <select id="technician" required disabled>
+                        <option value="">Select shift first</option>
+                    </select>
+                </div>
             </div>
         </section>
 
         <section class="form-section">
-            <div class="section-heading"><span class="section-number">02</span><div><h3>Operational Area Inspection</h3><p>Record the condition of each area during the six inspection rounds.</p></div></div>
+            <div class="section-heading">
+                <span class="section-number">02</span>
+                <div>
+                    <h3>Operational Area Inspection</h3>
+                    <p>Record the condition of each area during the six inspection rounds.</p>
+                </div>
+            </div>
 
             <div class="status-legend">
                 <span><b class="status-chip good">G</b> Good</span>
@@ -67,18 +145,30 @@
                     <thead id="inspectionTableHead">
                         <tr>
                             <th>Operational Area</th>
-                            <th>Round 1</th><th>Round 2</th><th>Round 3</th>
-                            <th>Round 4</th><th>Round 5</th><th>Round 6</th>
+                            <th>Round 1</th>
+                            <th>Round 2</th>
+                            <th>Round 3</th>
+                            <th>Round 4</th>
+                            <th>Round 5</th>
+                            <th>Round 6</th>
                         </tr>
                     </thead>
                     <tbody id="inspectionTableBody"></tbody>
                 </table>
             </div>
+
             <p class="table-note">Select a status for each area and inspection round. Selecting Warning or Critical will prepare a finding for you to document.</p>
         </section>
 
         <section class="form-section" id="findings">
-            <div class="section-heading"><span class="section-number">03</span><div><h3>Findings & Incident Tracking</h3><p>Document operational issues, observations and corrective actions.</p></div></div>
+            <div class="section-heading">
+                <span class="section-number">03</span>
+                <div>
+                    <h3>Findings & Incident Tracking</h3>
+                    <p>Document operational issues, observations and corrective actions.</p>
+                </div>
+            </div>
+
             <div class="form-grid">
                 <div class="form-group">
                     <label for="findingSource">Finding Source</label>
@@ -87,23 +177,32 @@
                         <option value="Manual Report">Manual Report</option>
                     </select>
                 </div>
+
                 <div class="form-group">
                     <label for="findingArea">Operational Area</label>
-                    <select id="findingArea"><option value="">Select operational area</option></select>
+                    <select id="findingArea">
+                        <option value="">Select operational area</option>
+                    </select>
                 </div>
+
                 <div class="form-group">
                     <label for="findingRound">Inspection Round</label>
                     <select id="findingRound">
                         <option value="">Not linked to a round</option>
-                        <option value="1">Round 1</option><option value="2">Round 2</option>
-                        <option value="3">Round 3</option><option value="4">Round 4</option>
-                        <option value="5">Round 5</option><option value="6">Round 6</option>
+                        <option value="1">Round 1</option>
+                        <option value="2">Round 2</option>
+                        <option value="3">Round 3</option>
+                        <option value="4">Round 4</option>
+                        <option value="5">Round 5</option>
+                        <option value="6">Round 6</option>
                     </select>
                 </div>
+
                 <div class="form-group">
                     <label for="findingTime">Time</label>
                     <input type="time" id="findingTime">
                 </div>
+
                 <div class="form-group">
                     <label for="findingSeverity">Severity</label>
                     <select id="findingSeverity">
@@ -111,6 +210,7 @@
                         <option value="C">Critical</option>
                     </select>
                 </div>
+
                 <div class="form-group">
                     <label for="findingCategory">Incident Category</label>
                     <select id="findingCategory" required>
@@ -124,58 +224,118 @@
                         <option value="Other">Other</option>
                     </select>
                 </div>
+
                 <div class="form-group">
                     <label for="findingDuration">Duration (Minutes)</label>
                     <input type="number" id="findingDuration" min="0" step="1" placeholder="e.g. 15" required>
                 </div>
+
                 <div class="form-group full-width">
                     <label for="findingDescription">Finding / Incident Description</label>
                     <textarea id="findingDescription" rows="3" placeholder="Describe the issue found..."></textarea>
                 </div>
+
                 <div class="form-group full-width">
                     <label for="findingAction">Action Taken</label>
                     <textarea id="findingAction" rows="3" placeholder="Describe the action taken or the condition left pending..."></textarea>
                 </div>
             </div>
+
             <div class="form-actions">
                 <button type="button" class="button secondary" id="cancelFinding">Clear Form</button>
                 <button type="button" class="button primary" id="saveFinding">Add Finding</button>
             </div>
+
             <div class="findings-summary">
-                <div class="finding-counter"><span class="counter-dot warning-dot"></span><strong id="warningCount">0</strong><small>Warnings</small></div>
-                <div class="finding-counter"><span class="counter-dot critical-dot"></span><strong id="criticalCount">0</strong><small>Critical</small></div>
-                <div class="finding-counter"><span class="counter-dot total-dot"></span><strong id="totalFindingCount">0</strong><small>Total Findings</small></div>
+                <div class="finding-counter">
+                    <span class="counter-dot warning-dot"></span>
+                    <strong id="warningCount">0</strong>
+                    <small>Warnings</small>
+                </div>
+
+                <div class="finding-counter">
+                    <span class="counter-dot critical-dot"></span>
+                    <strong id="criticalCount">0</strong>
+                    <small>Critical</small>
+                </div>
+
+                <div class="finding-counter">
+                    <span class="counter-dot total-dot"></span>
+                    <strong id="totalFindingCount">0</strong>
+                    <small>Total Findings</small>
+                </div>
             </div>
+
             <details class="findings-dropdown">
-                <summary><span>View Recorded Findings & Incidents</span><span class="dropdown-arrow">＋</span></summary>
-                <div id="findingsList" class="findings-list"><div class="empty-state">No findings recorded yet.</div></div>
+                <summary>
+                    <span>View Recorded Findings & Incidents</span>
+                    <span class="dropdown-arrow">＋</span>
+                </summary>
+                <div id="findingsList" class="findings-list">
+                    <div class="empty-state">No findings recorded yet.</div>
+                </div>
             </details>
         </section>
 
         <section class="form-section">
-            <div class="section-heading"><span class="section-number">04</span><div><h3>Shift Summary</h3><p>General observations and pending activities.</p></div></div>
+            <div class="section-heading">
+                <span class="section-number">04</span>
+                <div>
+                    <h3>Shift Summary</h3>
+                    <p>General observations and pending activities.</p>
+                </div>
+            </div>
+
             <div class="form-grid">
-                <div class="form-group full-width"><label for="summary">General Summary</label><textarea id="summary" rows="3" placeholder="Enter the general shift summary..."></textarea></div>
-                <div class="form-group full-width"><label for="pending">Pending Activities</label><textarea id="pending" rows="3" placeholder="Enter pending activities..."></textarea></div>
-                <div class="form-group full-width"><label for="observations">Additional Observations</label><textarea id="observations" rows="3" placeholder="Enter additional observations..."></textarea></div>
+                <div class="form-group full-width">
+                    <label for="summary">General Summary</label>
+                    <textarea id="summary" rows="3" placeholder="Enter the general shift summary..."></textarea>
+                </div>
+
+                <div class="form-group full-width">
+                    <label for="pending">Pending Activities</label>
+                    <textarea id="pending" rows="3" placeholder="Enter pending activities..."></textarea>
+                </div>
+
+                <div class="form-group full-width">
+                    <label for="observations">Additional Observations</label>
+                    <textarea id="observations" rows="3" placeholder="Enter additional observations..."></textarea>
+                </div>
             </div>
         </section>
 
         <section class="form-section export-section" id="export">
-            <div class="section-heading"><span class="section-number">05</span><div><h3>Export Report</h3><p>Generate a PDF or Excel workbook of your report.</p></div></div>
+            <div class="section-heading">
+                <span class="section-number">05</span>
+                <div>
+                    <h3>Export Report</h3>
+                    <p>Generate PDF and Excel reports, or export and import a complete report to share it with another technician.</p>
+                </div>
+            </div>
+
             <div class="export-reminder">
                 <strong>Before leaving this page</strong>
                 <p>Your report is temporarily held in this browser page. Export your files before closing or refreshing the application.</p>
             </div>
+
             <div class="export-actions">
                 <button type="button" class="button primary" id="exportPdf">Export PDF</button>
                 <button type="button" class="button secondary" id="exportExcel">Export Excel (.xlsx)</button>
+                <button type="button" class="button secondary" id="exportJson">Export Report (.json)</button>
+                <button type="button" class="button secondary" id="importJson">Import Report</button>
+                <input type="file" id="importJsonFile" accept=".json,application/json" hidden>
             </div>
-            <p class="export-note">No database connection is used. Files are generated locally in your browser. Excel contains separate sheets for summary, inspection data and findings data.</p>
+
+            <p class="export-note">No database connection is used. Files are generated locally in your browser. Excel contains separate sheets for summary, inspection data and findings data. JSON allows you to share and restore a complete report.</p>
         </section>
-        <footer class="main-footer"><span>IT Monitoring System · Inventec PSG · CIM / FIS</span><span>Daily Operational Reporting Tool</span></footer>
+
+        <footer class="main-footer">
+            <span>IT Monitoring System · Inventec PSG · CIM / FIS</span>
+            <span>Daily Operational Reporting Tool</span>
+        </footer>
     </main>
 </div>
+
 <script src="daily-report.js"></script>
 </body>
 </html>

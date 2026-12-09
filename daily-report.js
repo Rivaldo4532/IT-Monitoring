@@ -10,8 +10,7 @@ document.addEventListener("DOMContentLoaded", () => {
         "PAK HYBRYDA", "FA - HYBRUDA", "RCTO PAK", "RCTO FA",
         "BODING LINE", "POLY ROOM", "POLY LINEA", "DOCKING A",
         "DOCKING B", "FA-A", "FA-B", "PAK-A", "PAK-B",
-        "REPAIR", "SHIPPING", "FRU", "OLAS", "OLCS"
-    ];
+        "REPAIR", "SHIPPING", "FRU", "OLAS", "OLCS", "TV'S"    ];
 
     const CATEGORIES = [
         "Network", "Hardware", "Software", "Printer",

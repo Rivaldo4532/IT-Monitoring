@@ -578,3 +578,125 @@ body {
     }
 
 }
+
+/* =========================================
+   MONTHLY PERFORMANCE SECTION
+========================================= */
+
+.monthly-section {
+    margin-top: 22px;
+    padding: 30px;
+    background: #ffffff;
+    border: 1px solid #e8ecf1;
+    border-left: 5px solid #d71935;
+    border-radius: 12px;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 25px;
+
+    transition: .2s;
+}
+
+.monthly-section:hover {
+    box-shadow: 0 8px 25px rgba(20, 35, 55, .06);
+}
+
+.monthly-content {
+    flex: 1;
+}
+
+.monthly-section h2 {
+    font-family: 'Manrope', sans-serif;
+    font-size: 20px;
+    font-weight: 800;
+    color: #17263b;
+    margin-top: 8px;
+}
+
+.monthly-section p {
+    font-size: 13px;
+    color: #8792a2;
+    line-height: 1.7;
+    margin-top: 9px;
+    max-width: 650px;
+}
+
+.monthly-features {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 17px;
+    margin-bottom: 15px;
+}
+
+.monthly-features span {
+    background: #f3f5f8;
+    color: #45546a;
+    border: 1px solid #e6eaf0;
+    padding: 7px 10px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.monthly-section small {
+    display: block;
+    color: #929dad;
+    font-size: 11px;
+    margin-top: 12px;
+}
+
+.monthly-section button {
+    border: none;
+    background: #172b45;
+    color: #ffffff;
+    padding: 15px 22px;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: .2s;
+}
+
+.monthly-section button:hover {
+    background: #d71935;
+    transform: translateY(-2px);
+}
+
+/* FOOTER */
+.main-footer {
+    margin-top: 35px;
+    padding: 20px 0;
+    border-top: 1px solid #e1e6ed;
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    color: #929dad;
+    font-size: 11px;
+}
+
+/* RESPONSIVE */
+@media (max-width: 900px) {
+
+    .monthly-section {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .monthly-section button {
+        width: 100%;
+    }
+
+}
+
+@media (max-width: 700px) {
+
+    .main-footer {
+        flex-direction: column;
+    }
+
+}

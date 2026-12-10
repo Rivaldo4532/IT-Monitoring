@@ -1,3 +1,4 @@
+
 document.addEventListener("DOMContentLoaded", () => {
     "use strict";
 
@@ -371,6 +372,63 @@ document.addEventListener("DOMContentLoaded", () => {
         findingDowntime.value = "0";
         findingDescription.value = "";
         findingAction.value = "";
+    }
+
+    // =====================================================
+    // START NEW REPORT
+    // =====================================================
+
+    function startNewReport() {
+        const confirmed = confirm(
+            "Are you sure you want to start a new report?\n\n" +
+            "The current report will be cleared. Make sure you have exported it first."
+        );
+
+        if (!confirmed) return;
+
+        isRestoringDraft = true;
+
+        try {
+            // Clear report information
+            reportDate.value = getLocalDate();
+            shift.value = "";
+            clockNumber.value = "";
+            technician.value = "";
+
+            // Clear all findings
+            findings = [];
+
+            // Reset technician and inspection table
+            updateTechnicians();
+            buildInspectionTable();
+
+            // Clear finding form
+            clearFindingForm();
+
+            // Clear summary fields
+            $("summary").value = "";
+            $("pending").value = "";
+            $("observations").value = "";
+
+            // Refresh dashboard counters
+            renderFindings();
+            updateFindingCounters();
+
+        } finally {
+            isRestoringDraft = false;
+        }
+
+        // Replace previous draft with a clean report
+        localStorage.removeItem(STORAGE_KEY);
+        saveDraft();
+
+        // Return to top
+        window.scrollTo({
+            top: 0,
+            behavior: "smooth"
+        });
+
+        alert("New report started successfully!");
     }
 
     // =====================================================
@@ -1785,6 +1843,33 @@ tr {
 
     $("exportPdf").addEventListener("click", exportPDF);
     $("exportExcel").addEventListener("click", exportExcel);
+
+    // =====================================================
+    // NEW REPORT BUTTON
+    // =====================================================
+
+    const exportPdfButton = $("exportPdf");
+
+    if (exportPdfButton && !$("newReportButton")) {
+        const newReportButton = document.createElement("button");
+
+        newReportButton.type = "button";
+        newReportButton.id = "newReportButton";
+        newReportButton.textContent = "+ New Report";
+        newReportButton.className = exportPdfButton.className;
+        newReportButton.style.marginRight = "8px";
+
+        newReportButton.addEventListener("click", startNewReport);
+
+        exportPdfButton.parentElement.insertBefore(
+            newReportButton,
+            exportPdfButton
+        );
+    }
+
+    // =====================================================
+    // JSON IMPORT / EXPORT BUTTONS
+    // =====================================================
 
     const exportJsonButton = $("exportJson");
     const importJsonButton = $("importJson");

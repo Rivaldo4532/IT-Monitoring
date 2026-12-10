@@ -1,0 +1,709 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Monthly IT Performance | Inventec PSG</title>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<style>
+:root{
+    --red:#d90012;
+    --red-dark:#a90010;
+    --navy:#10243e;
+    --blue:#24558a;
+    --bg:#f3f5f8;
+    --surface:#fff;
+    --text:#202b3a;
+    --muted:#778294;
+    --border:#e3e8ef;
+    --green:#16834b;
+    --orange:#d97706;
+    --purple:#7555b7;
+    --shadow:0 5px 22px rgba(20,38,62,.06);
+}
+*{box-sizing:border-box}
+body{
+    margin:0;
+    font-family:Inter,"Segoe UI",Arial,sans-serif;
+    background:var(--bg);
+    color:var(--text);
+}
+.app{min-height:100vh;display:flex}
+.sidebar{
+    width:245px;background:#0b1b30;color:#fff;
+    min-height:100vh;padding:27px 18px;
+    display:flex;flex-direction:column;flex-shrink:0;
+}
+.brand{padding:0 12px 30px;border-bottom:1px solid #26384e}
+.brand h2{font-size:21px;letter-spacing:1px;margin:0;font-weight:800}
+.brand h2 span{color:#ed1c2e}
+.brand p{font-size:10px;letter-spacing:3px;color:#a8b6c8;margin:7px 0 0}
+.nav{margin-top:25px;display:grid;gap:8px}
+.nav a{
+    color:#b9c5d3;text-decoration:none;padding:13px 14px;
+    border-radius:8px;font-size:13px;font-weight:600;
+}
+.nav a.active{background:var(--red);color:#fff}
+.nav a:hover{background:#1b3552;color:#fff}
+.side-footer{margin-top:auto;padding:18px 12px 0;border-top:1px solid #26384e}
+.side-footer strong{display:block;font-size:13px}
+.side-footer small{color:#9eacbd;font-size:11px}
+.main{flex:1;min-width:0;padding:30px 34px 50px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:25px}
+.topbar h1{font-size:25px;margin:0 0 6px}
+.topbar p{margin:0;color:var(--muted);font-size:13px}
+.user-tag{display:flex;align-items:center;gap:10px;background:#fff;padding:9px 14px;border:1px solid var(--border);border-radius:10px}
+.user-icon{background:#fee7e9;color:var(--red);font-weight:800;padding:9px;border-radius:8px}
+.user-tag strong{display:block;font-size:12px}
+.user-tag small{font-size:10px;color:var(--muted)}
+.hero{
+    background:linear-gradient(115deg,#10243e,#1b4169);
+    color:white;padding:26px 28px;border-radius:14px;
+    display:flex;justify-content:space-between;align-items:center;gap:20px;
+    box-shadow:var(--shadow);margin-bottom:22px;
+}
+.hero .eyebrow{font-size:10px;letter-spacing:2px;color:#c6d4e5;font-weight:700}
+.hero h2{font-size:23px;margin:9px 0 7px}
+.hero p{font-size:12px;color:#d0dbea;margin:0;max-width:650px;line-height:1.6}
+.hero-mark{font-size:40px;font-weight:900;color:#ffffff20;letter-spacing:2px}
+.panel{
+    background:var(--surface);border:1px solid var(--border);
+    border-radius:12px;padding:20px;box-shadow:var(--shadow);margin-bottom:20px;
+}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:15px}
+.panel-head h3{font-size:15px;margin:0}
+.panel-head p{font-size:11px;color:var(--muted);margin:5px 0 0}
+.upload-zone{
+    border:2px dashed #cbd5e1;border-radius:10px;padding:25px;
+    text-align:center;background:#fafbfd;transition:.2s;
+}
+.upload-zone.drag{border-color:var(--red);background:#fff5f5}
+.upload-icon{font-size:27px;margin-bottom:8px}
+.upload-zone h3{font-size:14px;margin:5px}
+.upload-zone p{font-size:11px;color:var(--muted);margin:7px 0 15px}
+.btn{
+    border:0;border-radius:7px;padding:10px 15px;font-size:12px;
+    font-weight:700;cursor:pointer;background:var(--red);color:white;
+}
+.btn:hover{background:var(--red-dark)}
+.btn.secondary{background:#edf1f6;color:#34445a}
+.btn.secondary:hover{background:#dfe6ef}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.file-status{font-size:11px;color:var(--muted);margin-top:13px}
+.file-list{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.file-chip{background:#edf4fb;color:#315779;padding:6px 9px;border-radius:6px;font-size:10px}
+.controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+select{
+    padding:9px 12px;border:1px solid var(--border);border-radius:7px;
+    background:#fff;color:var(--text);font-size:12px;min-width:150px;
+}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:20px}
+.kpi{background:#fff;border:1px solid var(--border);border-radius:11px;padding:17px;box-shadow:var(--shadow);min-width:0}
+.kpi-label{font-size:10px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.kpi-value{font-size:27px;font-weight:800;margin:10px 0 4px;white-space:nowrap}
+.kpi-note{font-size:10px;color:var(--muted)}
+.kpi.red .kpi-value{color:var(--red)}
+.kpi.orange .kpi-value{color:var(--orange)}
+.kpi.blue .kpi-value{color:var(--blue)}
+.kpi.green .kpi-value{color:var(--green)}
+.charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.chart-card{background:#fff;border:1px solid var(--border);border-radius:11px;padding:19px;box-shadow:var(--shadow);min-width:0}
+.chart-card h3{font-size:13px;margin:0}
+.chart-card .sub{font-size:10px;color:var(--muted);margin:5px 0 17px}
+.bar-list{display:grid;gap:12px}
+.bar-row{display:grid;grid-template-columns:minmax(85px,125px) 1fr 38px;align-items:center;gap:9px}
+.bar-label{font-size:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#536174}
+.bar-track{height:9px;background:#eef1f5;border-radius:20px;overflow:hidden}
+.bar-fill{height:100%;background:var(--blue);border-radius:20px;min-width:0}
+.bar-fill.red{background:var(--red)}
+.bar-fill.orange{background:#e49a27}
+.bar-fill.green{background:#249764}
+.bar-value{text-align:right;font-size:10px;font-weight:700}
+.empty-chart{font-size:11px;color:var(--muted);padding:20px 0;text-align:center}
+.trend{display:flex;align-items:flex-end;gap:5px;height:145px;padding:8px 2px 0;border-bottom:1px solid var(--border)}
+.trend-item{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:5px}
+.trend-bar{width:100%;max-width:25px;background:#2b659d;border-radius:4px 4px 0 0;min-height:2px}
+.trend-num{font-size:9px;color:#637184}
+.trend-day{font-size:8px;color:#8490a0}
+.table-wrap{overflow:auto}
+table{border-collapse:collapse;width:100%;font-size:11px}
+th,td{padding:11px 10px;text-align:left;border-bottom:1px solid #edf0f4;white-space:nowrap}
+th{background:#f7f9fb;color:#5d6b7d;font-size:9px;text-transform:uppercase;letter-spacing:.5px}
+td{color:#344255}
+.pill{padding:4px 7px;border-radius:20px;font-size:9px;font-weight:700}
+.pill.critical{background:#ffe5e7;color:#c01828}
+.pill.warning{background:#fff2d9;color:#a96600}
+.pill.update{background:#e9e2fb;color:#6744a5}
+.notice{font-size:10px;color:var(--muted);line-height:1.6;margin-top:12px}
+.hidden{display:none!important}
+.footer{text-align:center;color:#96a0ad;font-size:10px;padding:15px}
+@media(max-width:1050px){.kpis{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:760px){
+    .app{display:block}.sidebar{width:100%;min-height:auto;padding:15px}
+    .brand{padding-bottom:12px}.nav{grid-template-columns:repeat(2,1fr);margin-top:12px}
+    .side-footer{display:none}.main{padding:20px 14px}
+    .charts{grid-template-columns:1fr}.hero-mark{display:none}
+    .topbar{align-items:flex-start}.user-tag{display:none}
+}
+@media print{
+    .sidebar,.upload-panel,.controls,.btn{display:none!important}
+    .main{padding:0}.panel,.kpi,.chart-card{box-shadow:none;break-inside:avoid}
+    body{background:#fff}.charts{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+    <div class="brand">
+        <h2>INVENTEC <span>PSG</span></h2>
+        <p>IT MONITORING</p>
+    </div>
+    <nav class="nav">
+        <a href="dashboard.html">▦ &nbsp; Dashboard</a>
+        <a href="daily-report.html">▤ &nbsp; Daily Report</a>
+        <a href="monthly-dashboard.html" class="active">▥ &nbsp; Monthly Performance</a>
+    </nav>
+    <div class="side-footer">
+        <strong>CIM / FIS</strong>
+        <small>IT Monitoring System · Inventec PSG</small>
+    </div>
+</aside>
+
+<main class="main">
+<header class="topbar">
+    <div>
+        <h1>Monthly IT Performance</h1>
+        <p>Monthly operational analysis · Inventec PSG</p>
+    </div>
+    <div class="user-tag">
+        <span class="user-icon">IT</span>
+        <div><strong>IT Monitoring</strong><small>CIM / FIS</small></div>
+    </div>
+</header>
+
+<section class="hero">
+    <div>
+        <span class="eyebrow">MONTHLY ANALYTICS & REPORTING</span>
+        <h2>IT Operations Performance Dashboard</h2>
+        <p>Consolidate your daily reports and analyze incidents, production downtime, resolution time, affected areas and shift performance.</p>
+    </div>
+    <div class="hero-mark">FIS</div>
+</section>
+
+<section class="panel upload-panel">
+    <div class="panel-head">
+        <div><h3>Import Daily Excel Reports</h3><p>Select all daily Excel files for the month. Multiple files are supported.</p></div>
+        <span id="importBadge" class="pill warning">No data imported</span>
+    </div>
+    <div class="upload-zone" id="dropZone">
+        <div class="upload-icon">⇧</div>
+        <h3>Upload your daily reports</h3>
+        <p>Drag and drop Excel files here, or select them from your computer.</p>
+        <input type="file" id="fileInput" accept=".xlsx,.xls" multiple hidden>
+        <button class="btn" id="chooseFiles">Select Excel Files</button>
+        <div class="file-status" id="fileStatus">No files selected</div>
+        <div class="file-list" id="fileList"></div>
+    </div>
+    <p class="notice">The dashboard reads the SQL_Incidents sheet as its primary source. If that sheet is unavailable, it uses SQL_Downtime as a fallback. Data is processed locally in this browser and is not uploaded to a server.</p>
+</section>
+
+<section class="panel">
+    <div class="panel-head">
+        <div><h3>Reporting Period</h3><p>Choose the month to display in the dashboard.</p></div>
+        <div class="controls">
+            <select id="monthFilter" disabled><option value="">Import reports first</option></select>
+            <button class="btn secondary" id="printBtn" disabled>Print / Save PDF</button>
+            <button class="btn secondary" id="exportBtn" disabled>Export Consolidated CSV</button>
+            <button class="btn secondary" id="clearBtn" disabled>Clear Data</button>
+        </div>
+    </div>
+</section>
+
+<section class="kpis">
+    <div class="kpi red"><div class="kpi-label">Total Incidents</div><div class="kpi-value" id="kpiIncidents">—</div><div class="kpi-note">Recorded incidents in selected month</div></div>
+    <div class="kpi orange"><div class="kpi-label">Production Downtime</div><div class="kpi-value" id="kpiDowntime">—</div><div class="kpi-note">Total minutes of production downtime</div></div>
+    <div class="kpi blue"><div class="kpi-label">IT Resolution Time</div><div class="kpi-value" id="kpiResolution">—</div><div class="kpi-note">Total recorded resolution minutes</div></div>
+    <div class="kpi green"><div class="kpi-label">Affected Areas</div><div class="kpi-value" id="kpiAreas">—</div><div class="kpi-note">Distinct operational areas with incidents</div></div>
+</section>
+
+<section class="charts">
+    <article class="chart-card">
+        <h3>Incidents by Category</h3><p class="sub">Distribution of reported incident types</p>
+        <div id="categoryChart" class="bar-list"><div class="empty-chart">Import Excel reports to display statistics.</div></div>
+    </article>
+    <article class="chart-card">
+        <h3>Production Downtime by Area</h3><p class="sub">Total minutes lost by operational area</p>
+        <div id="areaChart" class="bar-list"><div class="empty-chart">No data available.</div></div>
+    </article>
+    <article class="chart-card">
+        <h3>Incidents by Shift</h3><p class="sub">Incident volume for each working shift</p>
+        <div id="shiftChart" class="bar-list"><div class="empty-chart">No data available.</div></div>
+    </article>
+    <article class="chart-card">
+        <h3>Incidents by Technician</h3><p class="sub">Reported incidents by technician</p>
+        <div id="techChart" class="bar-list"><div class="empty-chart">No data available.</div></div>
+    </article>
+    <article class="chart-card">
+        <h3>Daily Incident Trend</h3><p class="sub">Number of incidents recorded each day</p>
+        <div id="trendChart" class="trend"><div class="empty-chart">No data available.</div></div>
+    </article>
+    <article class="chart-card">
+        <h3>Incidents by Severity</h3><p class="sub">Critical, Warning and Update findings</p>
+        <div id="severityChart" class="bar-list"><div class="empty-chart">No data available.</div></div>
+    </article>
+</section>
+
+<section class="panel" style="margin-top:20px">
+    <div class="panel-head"><div><h3>Monthly Incident Details</h3><p>Consolidated records for the selected month</p></div></div>
+    <div class="table-wrap">
+        <table>
+            <thead><tr>
+                <th>Date</th><th>Shift</th><th>Technician</th><th>Area</th>
+                <th>Category</th><th>Severity</th><th>Resolution (min)</th>
+                <th>Downtime (min)</th><th>Production stopped</th>
+            </tr></thead>
+            <tbody id="detailsBody"><tr><td colspan="9" style="text-align:center;color:#8792a1">Import Excel reports to view details.</td></tr></tbody>
+        </table>
+    </div>
+    <p class="notice" id="dataNote">No report data loaded.</p>
+</section>
+
+<section class="panel">
+    <div class="panel-head"><div><h3>Monthly Executive Summary</h3><p>Automatically generated observations based on imported data</p></div></div>
+    <div id="executiveSummary" style="font-size:12px;line-height:1.8;color:#4e5d70">Import your daily reports to generate the monthly summary.</div>
+</section>
+
+<div class="footer">CIM / FIS · INVENTEC PSG · IT MONITORING SYSTEM</div>
+</main>
+</div>
+
+<script>
+"use strict";
+
+const state = {
+    incidents: [],
+    files: [],
+    selectedMonth: ""
+};
+
+const $ = id => document.getElementById(id);
+
+function clean(value) {
+    return String(value ?? "").trim();
+}
+
+function norm(value) {
+    return clean(value).toLowerCase().replace(/[\s_\-./()]+/g, "");
+}
+
+function getValue(row, names) {
+    const keys = Object.keys(row);
+    for (const name of names) {
+        const wanted = norm(name);
+        const key = keys.find(k => norm(k) === wanted);
+        if (key !== undefined && row[key] !== undefined && row[key] !== null) {
+            return row[key];
+        }
+    }
+    return "";
+}
+
+function numberValue(value) {
+    if (typeof value === "number" && Number.isFinite(value)) return value;
+    const parsed = Number(String(value ?? "").replace(/,/g, "").trim());
+    return Number.isFinite(parsed) ? parsed : 0;
+}
+
+function excelDate(value) {
+    if (value instanceof Date && !isNaN(value)) {
+        return value.toISOString().slice(0,10);
+    }
+    if (typeof value === "number" && value > 20000 && value < 80000 && window.XLSX) {
+        const d = XLSX.SSF.parse_date_code(value);
+        if (d) return `${d.y}-${String(d.m).padStart(2,"0")}-${String(d.d).padStart(2,"0")}`;
+    }
+    const s = clean(value);
+    if (!s) return "";
+    let m = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+    if (m) return `${m[1]}-${m[2].padStart(2,"0")}-${m[3].padStart(2,"0")}`;
+    m = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/);
+    if (m) return `${m[3]}-${m[1].padStart(2,"0")}-${m[2].padStart(2,"0")}`;
+    const d = new Date(s);
+    if (!isNaN(d)) return d.toISOString().slice(0,10);
+    return "";
+}
+
+function canonicalIncident(row, sourceFile) {
+    const date = excelDate(getValue(row, ["ReportDate","Report Date","Date"]));
+    const downtime = numberValue(getValue(row, ["DowntimeMinutes","Downtime Minutes","ProductionDowntimeMinutes"]));
+    const resolution = numberValue(getValue(row, ["ResolutionMinutes","Resolution Minutes","DurationMinutes"]));
+    const productionStopped = clean(getValue(row, ["ProductionStopped","Production Stopped"]));
+    return {
+        date,
+        month: date ? date.slice(0,7) : "",
+        shift: clean(getValue(row, ["Shift","Working Shift"])) || "Not specified",
+        clock: clean(getValue(row, ["ClockNumber","Clock Number"])),
+        technician: clean(getValue(row, ["Technician","Technician Name"])) || "Not specified",
+        area: clean(getValue(row, ["OperationalArea","Operational Area","Area"])) || "Not specified",
+        round: clean(getValue(row, ["InspectionRound","Round"])),
+        time: clean(getValue(row, ["IncidentTime","Time"])),
+        severity: clean(getValue(row, ["Severity"])) || "Not specified",
+        category: clean(getValue(row, ["Category"])) || "Other",
+        resolution,
+        downtime,
+        productionStopped: productionStopped || (downtime > 0 ? "YES" : "NO"),
+        description: clean(getValue(row, ["Description","IncidentDescription"])),
+        action: clean(getValue(row, ["ActionTaken","Action Taken","Action"])),
+        sourceFile
+    };
+}
+
+function incidentKey(item) {
+    return [
+        item.date,item.shift,item.technician,item.area,item.time,
+        item.category,item.severity,item.description,item.action,
+        item.resolution,item.downtime
+    ].join("|").toLowerCase();
+}
+
+function sheetRows(workbook, sheetName) {
+    const sheet = workbook.Sheets[sheetName];
+    if (!sheet) return [];
+    return XLSX.utils.sheet_to_json(sheet, { defval:"", raw:true });
+}
+
+async function readWorkbook(file) {
+    const buffer = await file.arrayBuffer();
+    const workbook = XLSX.read(buffer, { type:"array", cellDates:true });
+    let rows = sheetRows(workbook, "SQL_Incidents");
+    let source = "SQL_Incidents";
+
+    if (!rows.length) {
+        rows = sheetRows(workbook, "SQL_Downtime");
+        source = "SQL_Downtime";
+    }
+    if (!rows.length) {
+        rows = sheetRows(workbook, "Findings Data");
+        source = "Findings Data";
+    }
+    if (!rows.length) {
+        throw new Error("No compatible incident sheet was found.");
+    }
+
+    const normalized = rows.map(row => canonicalIncident(row, file.name))
+        .filter(item => item.date && (item.area !== "Not specified" ||
+            item.description || item.category !== "Other"));
+
+    if (!normalized.length) {
+        throw new Error("The incident sheet contains no readable incident rows.");
+    }
+    return { rows:normalized, source };
+}
+
+function uniqueByKey(items) {
+    const map = new Map();
+    items.forEach(item => {
+        const key = incidentKey(item);
+        if (!map.has(key)) map.set(key, item);
+    });
+    return [...map.values()];
+}
+
+function monthLabel(month) {
+    if (!month) return "Unknown month";
+    const [y,m] = month.split("-").map(Number);
+    return new Date(y,m-1,1).toLocaleDateString("en-US",{month:"long",year:"numeric"});
+}
+
+async function importFiles(fileList) {
+    const files = [...fileList].filter(f => /\.(xlsx|xls)$/i.test(f.name));
+    if (!files.length) {
+        $("fileStatus").textContent = "Please select Excel files (.xlsx or .xls).";
+        return;
+    }
+    if (!window.XLSX) {
+        alert("Excel library could not be loaded. Check your internet connection.");
+        return;
+    }
+
+    let added = 0;
+    const messages = [];
+    for (const file of files) {
+        if (state.files.includes(file.name)) {
+            messages.push(`${file.name}: already imported`);
+            continue;
+        }
+        try {
+            const result = await readWorkbook(file);
+            state.incidents.push(...result.rows);
+            state.files.push(file.name);
+            added++;
+            messages.push(`${file.name}: ${result.rows.length} rows (${result.source})`);
+        } catch (error) {
+            messages.push(`${file.name}: ${error.message}`);
+        }
+    }
+
+    state.incidents = uniqueByKey(state.incidents);
+    updateImportUI(messages, added);
+    renderMonthOptions();
+}
+
+function updateImportUI(messages, added) {
+    $("fileStatus").textContent = `${state.files.length} file(s) imported · ${state.incidents.length} unique incident(s)`;
+    $("fileList").innerHTML = state.files.map(name =>
+        `<span class="file-chip">✓ ${escapeHTML(name)}</span>`).join("");
+    $("importBadge").textContent = state.incidents.length
+        ? `${state.incidents.length} incidents loaded` : "No valid data";
+    $("importBadge").className = state.incidents.length ? "pill" : "pill warning";
+    $("importBadge").style.background = state.incidents.length ? "#e5f5ec" : "#fff2d9";
+    $("importBadge").style.color = state.incidents.length ? "#16834b" : "#a96600";
+    $("clearBtn").disabled = !state.files.length;
+    $("exportBtn").disabled = !state.incidents.length;
+    $("printBtn").disabled = !state.incidents.length;
+    if (messages.length) $("dataNote").textContent = messages.join(" · ");
+}
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, c => ({
+        "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+    }[c]));
+}
+
+function renderMonthOptions() {
+    const months = [...new Set(state.incidents.map(x => x.month).filter(Boolean))].sort();
+    const select = $("monthFilter");
+    select.innerHTML = "";
+    if (!months.length) {
+        select.innerHTML = '<option value="">No valid dates</option>';
+        select.disabled = true;
+        renderDashboard([]);
+        return;
+    }
+    months.forEach(month => {
+        const option = document.createElement("option");
+        option.value = month;
+        option.textContent = monthLabel(month);
+        select.appendChild(option);
+    });
+    select.disabled = false;
+    $("exportBtn").disabled = false;
+    $("printBtn").disabled = false;
+    state.selectedMonth = months[months.length - 1];
+    select.value = state.selectedMonth;
+    renderSelectedMonth();
+}
+
+function renderSelectedMonth() {
+    state.selectedMonth = $("monthFilter").value;
+    const rows = state.incidents.filter(x => x.month === state.selectedMonth);
+    renderDashboard(rows);
+}
+
+function sum(rows, key) {
+    return rows.reduce((total, row) => total + numberValue(row[key]), 0);
+}
+
+function countBy(rows, key) {
+    const counts = {};
+    rows.forEach(row => {
+        const label = clean(row[key]) || "Not specified";
+        counts[label] = (counts[label] || 0) + 1;
+    });
+    return counts;
+}
+
+function downtimeByArea(rows) {
+    const values = {};
+    rows.forEach(row => {
+        const label = row.area || "Not specified";
+        values[label] = (values[label] || 0) + numberValue(row.downtime);
+    });
+    return values;
+}
+
+function renderBars(id, values, colorClass="") {
+    const container = $(id);
+    const entries = Object.entries(values).sort((a,b) => b[1]-a[1]).slice(0,10);
+    if (!entries.length) {
+        container.innerHTML = '<div class="empty-chart">No data available.</div>';
+        return;
+    }
+    const max = Math.max(...entries.map(x => x[1]),1);
+    container.innerHTML = entries.map(([label,value]) => `
+        <div class="bar-row">
+            <div class="bar-label" title="${escapeHTML(label)}">${escapeHTML(label)}</div>
+            <div class="bar-track"><div class="bar-fill ${colorClass}" style="width:${Math.max(0,value/max*100)}%"></div></div>
+            <div class="bar-value">${Number(value.toFixed(1)).toLocaleString("en-US")}</div>
+        </div>`).join("");
+}
+
+function renderTrend(rows) {
+    const container = $("trendChart");
+    const days = {};
+    rows.forEach(row => {
+        const day = row.date.slice(-2);
+        days[day] = (days[day] || 0) + 1;
+    });
+    const entries = Object.entries(days).sort((a,b) => Number(a[0])-Number(b[0]));
+    if (!entries.length) {
+        container.innerHTML = '<div class="empty-chart">No data available.</div>';
+        return;
+    }
+    const max = Math.max(...entries.map(x => x[1]),1);
+    container.innerHTML = entries.map(([day,value]) => `
+        <div class="trend-item" title="${day}: ${value} incidents">
+            <span class="trend-num">${value}</span>
+            <div class="trend-bar" style="height:${Math.max(3,value/max*105)}px"></div>
+            <span class="trend-day">${day}</span>
+        </div>`).join("");
+}
+
+function renderDetails(rows) {
+    const body = $("detailsBody");
+    const sorted = [...rows].sort((a,b) => (b.date+b.time).localeCompare(a.date+a.time));
+    if (!sorted.length) {
+        body.innerHTML = '<tr><td colspan="9" style="text-align:center">No incidents for this month.</td></tr>';
+        return;
+    }
+    body.innerHTML = sorted.slice(0,500).map(row => {
+        const severity = row.severity.toLowerCase();
+        const pill = severity.includes("critical") ? "critical" :
+            severity.includes("warning") ? "warning" : "update";
+        return `<tr>
+            <td>${escapeHTML(row.date)}</td>
+            <td>${escapeHTML(row.shift)}</td>
+            <td>${escapeHTML(row.technician)}</td>
+            <td>${escapeHTML(row.area)}</td>
+            <td>${escapeHTML(row.category)}</td>
+            <td><span class="pill ${pill}">${escapeHTML(row.severity)}</span></td>
+            <td>${row.resolution.toLocaleString("en-US")}</td>
+            <td>${row.downtime.toLocaleString("en-US")}</td>
+            <td>${escapeHTML(row.productionStopped)}</td>
+        </tr>`;
+    }).join("");
+}
+
+function renderExecutive(rows) {
+    const total = rows.length;
+    if (!total) {
+        $("executiveSummary").textContent = "No incidents were recorded for this month.";
+        return;
+    }
+    const cats = countBy(rows,"category");
+    const areas = countBy(rows,"area");
+    const shifts = countBy(rows,"shift");
+    const severities = countBy(rows,"severity");
+    const topCat = Object.entries(cats).sort((a,b)=>b[1]-a[1])[0];
+    const topArea = Object.entries(areas).sort((a,b)=>b[1]-a[1])[0];
+    const topShift = Object.entries(shifts).sort((a,b)=>b[1]-a[1])[0];
+    const critical = rows.filter(x=>x.severity.toLowerCase().includes("critical")).length;
+    const warning = rows.filter(x=>x.severity.toLowerCase().includes("warning")).length;
+    const down = sum(rows,"downtime");
+    const resolution = sum(rows,"resolution");
+    const avg = total ? resolution/total : 0;
+    const stopped = rows.filter(x => x.downtime > 0 ||
+        x.productionStopped.toLowerCase()==="yes").length;
+
+    $("executiveSummary").innerHTML = `
+        <p>During <strong>${escapeHTML(monthLabel(state.selectedMonth))}</strong>, the IT team recorded
+        <strong>${total}</strong> incident(s). The most frequent category was
+        <strong>${escapeHTML(topCat[0])}</strong> with ${topCat[1]} case(s), while
+        <strong>${escapeHTML(topArea[0])}</strong> was the area with the highest incident count
+        (${topArea[1]} case(s).</p>
+        <p>Production downtime totaled <strong>${down.toLocaleString("en-US")} minutes</strong>.
+        Recorded IT resolution time was <strong>${resolution.toLocaleString("en-US")} minutes</strong>,
+        with an average of <strong>${avg.toFixed(1)} minutes per incident</strong>.</p>
+        <p>Severity distribution: <strong>${critical}</strong> Critical,
+        <strong>${warning}</strong> Warning and
+        <strong>${severities["Update"] || severities["update"] || 0}</strong> Update incident(s).
+        Incidents with recorded production downtime: <strong>${stopped}</strong>.</p>
+        <p>The shift with the highest incident volume was
+        <strong>${escapeHTML(topShift[0])}</strong> (${topShift[1]} case(s)).
+        These results reflect only the Excel reports imported into this dashboard.</p>`;
+}
+
+function renderDashboard(rows) {
+    $("kpiIncidents").textContent = rows.length.toLocaleString("en-US");
+    $("kpiDowntime").textContent = sum(rows,"downtime").toLocaleString("en-US") + " min";
+    $("kpiResolution").textContent = sum(rows,"resolution").toLocaleString("en-US") + " min";
+    $("kpiAreas").textContent = new Set(rows.map(x=>x.area).filter(x=>x && x!=="Not specified")).size;
+
+    renderBars("categoryChart",countBy(rows,"category"),"");
+    renderBars("areaChart",downtimeByArea(rows),"orange");
+    renderBars("shiftChart",countBy(rows,"shift"),"green");
+    renderBars("techChart",countBy(rows,"technician"),"");
+    renderBars("severityChart",countBy(rows,"severity"),"red");
+    renderTrend(rows);
+    renderDetails(rows);
+    renderExecutive(rows);
+
+    $("dataNote").textContent =
+        `${rows.length} unique incident(s) displayed · ${state.files.length} source file(s) imported. ` +
+        `Resolution and downtime are calculated separately.`;
+}
+
+function exportCSV() {
+    const rows = state.incidents.filter(x => x.month === state.selectedMonth);
+    if (!rows.length) return;
+    const headers = [
+        "ReportDate","Shift","ClockNumber","Technician","OperationalArea",
+        "InspectionRound","IncidentTime","Severity","Category",
+        "ResolutionMinutes","DowntimeMinutes","ProductionStopped",
+        "Description","ActionTaken","SourceFile"
+    ];
+    const fields = ["date","shift","clock","technician","area","round","time",
+        "severity","category","resolution","downtime","productionStopped",
+        "description","action","sourceFile"];
+    const quote = value => `"${String(value ?? "").replace(/"/g,'""')}"`;
+    const csv = [headers.join(","),...rows.map(row=>fields.map(key=>quote(row[key])).join(","))].join("\r\n");
+    const blob = new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `Inventec-IT-Monthly-${state.selectedMonth}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+}
+
+function clearData() {
+    if (!confirm("Clear all imported Excel reports and dashboard data?")) return;
+    state.incidents = [];
+    state.files = [];
+    state.selectedMonth = "";
+    $("fileInput").value = "";
+    $("fileList").innerHTML = "";
+    $("fileStatus").textContent = "No files selected";
+    $("importBadge").textContent = "No data imported";
+    $("importBadge").className = "pill warning";
+    $("monthFilter").innerHTML = '<option value="">Import reports first</option>';
+    $("monthFilter").disabled = true;
+    $("clearBtn").disabled = true;
+    $("exportBtn").disabled = true;
+    $("printBtn").disabled = true;
+    $("dataNote").textContent = "No report data loaded.";
+    renderDashboard([]);
+}
+
+$("chooseFiles").addEventListener("click",()=>$("fileInput").click());
+$("fileInput").addEventListener("change",e=>importFiles(e.target.files));
+$("monthFilter").addEventListener("change",renderSelectedMonth);
+$("exportBtn").addEventListener("click",exportCSV);
+$("clearBtn").addEventListener("click",clearData);
+$("printBtn").addEventListener("click",()=>window.print());
+
+const dropZone = $("dropZone");
+dropZone.addEventListener("dragover",e=>{e.preventDefault();dropZone.classList.add("drag");});
+dropZone.addEventListener("dragleave",()=>dropZone.classList.remove("drag"));
+dropZone.addEventListener("drop",e=>{
+    e.preventDefault();
+    dropZone.classList.remove("drag");
+    importFiles(e.dataTransfer.files);
+});
+
+renderDashboard([]);
+</script>
+</body>
+</html>

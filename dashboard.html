@@ -5,9 +5,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>IT Monitoring Dashboard | Inventec PSG</title>
-
     <link rel="stylesheet" href="dashboard.css">
 </head>
 
@@ -38,6 +36,11 @@
                     Daily Report
                 </a>
 
+                <a href="monthly-dashboard.html">
+                    <span>▥</span>
+                    Monthly Performance
+                </a>
+
                 <a href="daily-report.html#incidents">
                     <span>⚠</span>
                     Incident Log
@@ -59,7 +62,6 @@
 
         </aside>
 
-
         <!-- MAIN CONTENT -->
         <main class="main-content">
 
@@ -72,18 +74,15 @@
                 </div>
 
                 <div class="user-info">
-
                     <span>IT</span>
 
                     <div>
                         <strong>IT Technician</strong>
                         <small>Inventec PSG</small>
                     </div>
-
                 </div>
 
             </header>
-
 
             <!-- WELCOME SECTION -->
             <section class="welcome-section">
@@ -101,44 +100,28 @@
 
             </section>
 
-
             <!-- INFORMATION CARDS -->
             <section class="dashboard-cards">
 
                 <div class="info-card">
-
                     <span class="card-label">WORKING SHIFTS</span>
-
                     <h3>03</h3>
-
                     <p>Available shifts</p>
-
                 </div>
 
-
                 <div class="info-card">
-
                     <span class="card-label">INSPECTION AREAS</span>
-
-                    <h3>18</h3>
-
+                    <h3>19</h3>
                     <p>Operational areas</p>
-
                 </div>
 
-
                 <div class="info-card">
-
                     <span class="card-label">INSPECTION ROUNDS</span>
-
                     <h3>06</h3>
-
-                    <p>Rounds per shift</p>
-
+                    <p>Maximum rounds per shift</p>
                 </div>
 
             </section>
-
 
             <!-- PLANT LAYOUT -->
             <section class="plant-layout-section">
@@ -146,26 +129,21 @@
                 <div class="plant-layout-header">
 
                     <div>
-
-                        <span class="section-label">
-                            CIM / FIS FACILITIES
-                        </span>
+                        <span class="section-label">CIM / FIS FACILITIES</span>
 
                         <h2>Plant Layout</h2>
 
                         <p>
                             Factory map and operational areas reference.
                         </p>
-
                     </div>
 
                 </div>
 
-
                 <div class="plant-layout-card">
 
                     <img
-                        src="Mapaconceptual.svg"
+                        src="img/MAPA.jpg"
                         alt="Inventec PSG Plant Layout"
                     >
 
@@ -173,11 +151,12 @@
 
             </section>
 
-
             <!-- DAILY REPORT -->
             <section class="report-section">
 
                 <div class="report-content">
+
+                    <span class="section-label">DAILY OPERATIONS</span>
 
                     <h2>Daily Operational Report</h2>
 
@@ -186,14 +165,12 @@
                         and document any operational incidents.
                     </p>
 
-                    <small>
-                        Complete · Review · Export
-                    </small>
+                    <small>Complete · Review · Export</small>
 
                 </div>
 
                 <button
-                    id="newReportButton"
+                    type="button"
                     onclick="window.location.href='daily-report.html'">
 
                     + New Daily Report
@@ -202,6 +179,44 @@
 
             </section>
 
+            <!-- MONTHLY PERFORMANCE -->
+            <section class="monthly-section">
+
+                <div class="monthly-content">
+
+                    <span class="section-label">MONTHLY ANALYTICS</span>
+
+                    <h2>Monthly IT Performance</h2>
+
+                    <p>
+                        Analyze monthly incidents, production downtime,
+                        IT resolution time, affected areas and team performance.
+                    </p>
+
+                    <div class="monthly-features">
+
+                        <span>Incident Analytics</span>
+                        <span>Production Downtime</span>
+                        <span>Area Performance</span>
+                        <span>Technician Performance</span>
+
+                    </div>
+
+                    <small>
+                        Consolidated Reports · Statistics · Executive Summary
+                    </small>
+
+                </div>
+
+                <button
+                    type="button"
+                    onclick="window.location.href='monthly-dashboard.html'">
+
+                    Open Monthly Dashboard →
+
+                </button>
+
+            </section>
 
             <!-- FOOTER -->
             <footer class="main-footer">
@@ -219,5 +234,4 @@
     </div>
 
 </body>
-
 </html>

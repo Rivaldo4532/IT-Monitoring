@@ -213,8 +213,14 @@
                 </div>
 
                 <div class="form-group">
-                    <label for="findingDuration">Duration (Minutes)</label>
-                    <input type="number" id="findingDuration" min="0" step="1" placeholder="e.g. 15" required>
+                    <label for="findingDuration">Resolution Time (Minutes)</label>
+                    <input type="number" id="findingDuration" min="0" step="1" placeholder="e.g. 20" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="findingDowntime">Production Downtime (Minutes)</label>
+                    <input type="number" id="findingDowntime" min="0" step="1" value="0" placeholder="e.g. 15" required>
+                    <small>Enter 0 if the incident did not stop production.</small>
                 </div>
 
                 <div class="form-group full-width">
@@ -309,7 +315,7 @@
                 <input type="file" id="importJsonFile" accept=".json,application/json" hidden>
             </div>
 
-            <p class="export-note">No database connection is used. Files are generated locally in your browser. Excel contains separate sheets for summary, inspection data and findings data. JSON allows you to share and restore a complete report.</p>
+            <p class="export-note">No database connection is used. Files are generated locally in your browser. Excel includes Report Summary, Inspection Data, Findings Data, SQL_Incidents and SQL_Downtime sheets for monthly analysis and SQL import. JSON allows you to share and restore a complete report.</p>
         </section>
 
         <footer class="main-footer">

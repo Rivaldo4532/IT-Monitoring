@@ -993,3 +993,17 @@ button, input, select, textarea {
         print-color-adjust: exact !important;
     }
 }
+
+/* =========================================
+   NOT RUNNING - ORANGE STATUS
+========================================= */
+
+.status-NR,
+.status-nr,
+.status-badge-NR,
+.status-badge-nr {
+    background-color: #FFF0DB !important;
+    color: #C45A00 !important;
+    border: 1px solid #F59E0B !important;
+}
+

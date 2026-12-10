@@ -16,6 +16,7 @@
     --critical-bg: #fde8e8;
     --gray: #657080;
     --gray-bg: #edf0f3;
+    --orange: #e5a54c;
 }
 
 * {
@@ -433,10 +434,11 @@ button, input, select, textarea {
     background: #e5f1fc;
 }
 
-/* NOT RUNNING */
+/* NOT RUNNING - ORANGE */
 .not-running {
-    color: #515b68;
-    background: #e8eaed;
+    color: #ffffff !important;
+    background: var(--orange) !important;
+    border: 1px solid #fffefe !important;
 }
 
 .table-container {
@@ -548,11 +550,11 @@ button, input, select, textarea {
     border-color: #c5dced;
 }
 
-/* NOT RUNNING STATUS */
+/* NOT RUNNING STATUS - ORANGE */
 .status-select.status-NR {
-    color: #515b68;
-    background: #e8eaed;
-    border-color: #cdd2d9;
+    color: #ffffff !important;
+    background: var(--orange) !important;
+    border-color: #fffefe !important;
 }
 
 .table-note,
@@ -994,12 +996,17 @@ button, input, select, textarea {
     }
 }
 
+/* =========================================
+   NOT RUNNING - ORANGE INDICATORS
+========================================= */
+
 .status-NR,
 .status-nr,
 .status-badge-NR,
-.status-badge-nr {
+.status-badge-nr,
+.status-chip.not-running,
+.not-running {
     background-color: #e5a54c !important;
     color: #ffffff !important;
     border: 1px solid #fffefe !important;
 }
-

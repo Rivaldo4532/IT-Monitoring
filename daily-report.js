@@ -1,4 +1,3 @@
-
 document.addEventListener("DOMContentLoaded", () => {
     "use strict";
 
@@ -7,10 +6,11 @@ document.addEventListener("DOMContentLoaded", () => {
     // =====================================================
 
     const AREAS = [
-        "PAK HYBRYDA", "FA - HYBRUDA", "RCTO PAK", "RCTO FA",
+        "PAK HYBRYDA", "FA - HYBRYDA", "RCTO PAK", "RCTO FA",
         "BODING LINE", "POLY ROOM", "POLY LINEA", "DOCKING A",
         "DOCKING B", "FA-A", "FA-B", "PAK-A", "PAK-B",
-        "REPAIR", "SHIPPING", "FRU", "OLAS", "OLCS", "TV'S"    ];
+        "REPAIR", "SHIPPING", "FRU", "OLAS", "OLCS", "TV'S"
+    ];
 
     const CATEGORIES = [
         "Network", "Hardware", "Software", "Printer",
@@ -88,6 +88,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const findingSeverity = $("findingSeverity");
     const findingCategory = $("findingCategory");
     const findingDuration = $("findingDuration");
+    const findingDowntime = $("findingDowntime");
     const findingDescription = $("findingDescription");
     const findingAction = $("findingAction");
 
@@ -366,6 +367,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         findingCategory.value = "";
         findingDuration.value = "";
+        findingDowntime.value = "0";
         findingDescription.value = "";
         findingAction.value = "";
     }
@@ -379,6 +381,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const category = findingCategory.value;
         const description = findingDescription.value.trim();
         const durationRaw = findingDuration.value;
+        const downtimeRaw = findingDowntime.value;
 
         if (!area) {
             alert("Please select an operational area.");
@@ -402,6 +405,16 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
         }
 
+        if (
+            downtimeRaw === "" ||
+            !Number.isFinite(Number(downtimeRaw)) ||
+            Number(downtimeRaw) < 0
+        ) {
+            alert("Please enter valid production downtime in minutes (0 or greater).");
+            findingDowntime.focus();
+            return;
+        }
+
         if (!description) {
             alert("Please enter the finding or incident description.");
             findingDescription.focus();
@@ -417,6 +430,7 @@ document.addEventListener("DOMContentLoaded", () => {
             severity: findingSeverity.value,
             category,
             durationMinutes: Number(durationRaw),
+            downtimeMinutes: Number(downtimeRaw),
             description,
             action: findingAction.value.trim()
         });
@@ -489,7 +503,7 @@ document.addEventListener("DOMContentLoaded", () => {
                                     ·
                                     ${escapeHTML(formatTime(finding.time))}
                                     ·
-                                    ${finding.durationMinutes} min
+                                    ${finding.durationMinutes} min resolution · ${Number(finding.downtimeMinutes || 0)} min downtime
                                 </div>
 
                                 <div class="finding-preview">
@@ -515,8 +529,13 @@ document.addEventListener("DOMContentLoaded", () => {
                         </p>
 
                         <p>
-                            <strong>Duration:</strong>
+                            <strong>Resolution Time:</strong>
                             ${finding.durationMinutes} minutes
+                        </p>
+
+                        <p>
+                            <strong>Production Downtime:</strong>
+                            ${Number(finding.downtimeMinutes || 0)} minutes
                         </p>
 
                         <p class="finding-description">
@@ -549,8 +568,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         updateFindingCounters();
     }
-
-    // =====================================================
+        // =====================================================
     // FINDING COUNTERS
     // =====================================================
 
@@ -641,7 +659,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         if (!data.technician) {
-            alert("Please select the technician name.");
+            alert("Please select the technician.");
             technician.focus();
             return false;
         }
@@ -700,6 +718,10 @@ document.addEventListener("DOMContentLoaded", () => {
             item => item.severity === "C"
         ).length;
 
+        const totalDowntime = data.findings.reduce(
+            (total, item) => total + Number(item.downtimeMinutes || 0), 0
+        );
+
         const findingRows = data.findings.length
             ? data.findings.map((item, index) => `
                 <tr>
@@ -731,13 +753,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
                     <td>${escapeHTML(item.category)}</td>
                     <td>${escapeHTML(item.durationMinutes)}</td>
+                    <td>${escapeHTML(Number(item.downtimeMinutes || 0))}</td>
                     <td>${escapeHTML(item.description)}</td>
                     <td>${escapeHTML(item.action || "No action recorded.")}</td>
                 </tr>
             `).join("")
             : `
                 <tr>
-                    <td colspan="8" class="empty">
+                    <td colspan="9" class="empty">
                         No findings or incidents were recorded during this shift.
                     </td>
                 </tr>
@@ -922,9 +945,10 @@ th {
 .findings th:nth-child(3) { width: 10%; }
 .findings th:nth-child(4) { width: 9%; }
 .findings th:nth-child(5) { width: 10%; }
-.findings th:nth-child(6) { width: 7%; }
-.findings th:nth-child(7) { width: 25%; }
+.findings th:nth-child(6) { width: 8%; }
+.findings th:nth-child(7) { width: 8%; }
 .findings th:nth-child(8) { width: 23%; }
+.findings th:nth-child(9) { width: 20%; }
 
 .findings small {
     display: block;
@@ -1041,6 +1065,7 @@ tr {
     <span>Total Findings: <b>${data.findings.length}</b></span>
     <span style="color:#a66b00">Warnings: <b>${warningCount}</b></span>
     <span style="color:#c62828">Critical: <b>${criticalCount}</b></span>
+    <span>Production Downtime: <b>${totalDowntime} min</b></span>
 </div>
 
 <table class="findings">
@@ -1051,7 +1076,8 @@ tr {
             <th>Round / Time</th>
             <th>Level</th>
             <th>Category</th>
-            <th>Duration (min)</th>
+            <th>Resolution (min)</th>
+            <th>Downtime (min)</th>
             <th>Description / Finding</th>
             <th>Action Taken</th>
         </tr>
@@ -1086,8 +1112,7 @@ tr {
 </body>
 </html>`;
     }
-
-    // =====================================================
+        // =====================================================
     // EXPORT PDF
     // =====================================================
 
@@ -1148,6 +1173,14 @@ tr {
                 "Critical",
                 data.findings.filter(item => item.severity === "C").length
             ],
+            [
+                "Total Resolution Minutes",
+                data.findings.reduce((sum, item) => sum + Number(item.durationMinutes || 0), 0)
+            ],
+            [
+                "Total Production Downtime Minutes",
+                data.findings.reduce((sum, item) => sum + Number(item.downtimeMinutes || 0), 0)
+            ],
             [],
             ["General Summary", data.summary],
             ["Pending Activities", data.pending],
@@ -1191,7 +1224,8 @@ tr {
             "Time",
             "Severity",
             "Category",
-            "DurationMinutes",
+            "ResolutionMinutes",
+            "DowntimeMinutes",
             "Description",
             "ActionTaken"
         ]];
@@ -1213,6 +1247,7 @@ tr {
                         : "Update",
                 item.category,
                 item.durationMinutes,
+                Number(item.downtimeMinutes || 0),
                 item.description,
                 item.action
             ]);
@@ -1221,6 +1256,71 @@ tr {
         const summarySheet = XLSX.utils.aoa_to_sheet(summaryRows);
         const inspectionSheet = XLSX.utils.aoa_to_sheet(inspectionRows);
         const findingsSheet = XLSX.utils.aoa_to_sheet(findingRows);
+
+        const sqlIncidentRows = [[
+            "ReportDate", "Shift", "ClockNumber", "Technician",
+            "FindingSource", "OperationalArea", "InspectionRound",
+            "IncidentTime", "Severity", "Category",
+            "ResolutionMinutes", "DowntimeMinutes",
+            "ProductionStopped", "Description", "ActionTaken"
+        ]];
+
+        const sqlDowntimeRows = [[
+            "ReportDate", "Shift", "ClockNumber", "Technician",
+            "OperationalArea", "InspectionRound", "IncidentTime",
+            "Category", "Severity", "DowntimeMinutes",
+            "ResolutionMinutes", "Description", "ActionTaken"
+        ]];
+
+        data.findings.forEach(item => {
+            const downtime = Number(item.downtimeMinutes || 0);
+            const resolution = Number(item.durationMinutes || 0);
+
+            const severity = item.severity === "C"
+                ? "Critical"
+                : item.severity === "W"
+                    ? "Warning"
+                    : "Update";
+
+            sqlIncidentRows.push([
+                data.date,
+                data.shift,
+                data.clockNumber,
+                data.technician,
+                item.source || "",
+                item.area,
+                item.round ? Number(item.round) : "",
+                item.time || "",
+                severity,
+                item.category,
+                resolution,
+                downtime,
+                downtime > 0 ? "YES" : "NO",
+                item.description,
+                item.action || ""
+            ]);
+
+            // Keep every incident, including zero-downtime incidents,
+            // so SQL can distinguish incidents with and without production stops.
+            sqlDowntimeRows.push([
+                data.date,
+                data.shift,
+                data.clockNumber,
+                data.technician,
+                item.area,
+                item.round ? Number(item.round) : "",
+                item.time || "",
+                item.category,
+                severity,
+                downtime,
+                resolution,
+                item.description,
+                item.action || ""
+            ]);
+        });
+
+        const sqlIncidentsSheet = XLSX.utils.aoa_to_sheet(sqlIncidentRows);
+        const sqlDowntimeSheet = XLSX.utils.aoa_to_sheet(sqlDowntimeRows);
 
         summarySheet["!cols"] = [
             { wch: 25 },
@@ -1250,7 +1350,22 @@ tr {
             { wch: 12 },
             { wch: 16 },
             { wch: 16 },
+            { wch: 16 },
             { wch: 45 },
+            { wch: 45 }
+        ];
+
+        sqlIncidentsSheet["!cols"] = [
+            { wch: 14 }, { wch: 16 }, { wch: 14 }, { wch: 24 },
+            { wch: 20 }, { wch: 22 }, { wch: 14 }, { wch: 12 },
+            { wch: 12 }, { wch: 16 }, { wch: 18 }, { wch: 16 },
+            { wch: 16 }, { wch: 45 }, { wch: 45 }
+        ];
+
+        sqlDowntimeSheet["!cols"] = [
+            { wch: 14 }, { wch: 16 }, { wch: 14 }, { wch: 24 },
+            { wch: 22 }, { wch: 14 }, { wch: 12 }, { wch: 16 },
+            { wch: 12 }, { wch: 16 }, { wch: 18 }, { wch: 45 },
             { wch: 45 }
         ];
 
@@ -1270,6 +1385,18 @@ tr {
             workbook,
             findingsSheet,
             "Findings Data"
+        );
+
+        XLSX.utils.book_append_sheet(
+            workbook,
+            sqlIncidentsSheet,
+            "SQL_Incidents"
+        );
+
+        XLSX.utils.book_append_sheet(
+            workbook,
+            sqlDowntimeSheet,
+            "SQL_Downtime"
         );
 
         XLSX.writeFile(
@@ -1311,8 +1438,7 @@ tr {
 
         URL.revokeObjectURL(url);
     }
-
-    // =====================================================
+        // =====================================================
     // JSON VALIDATION
     // =====================================================
 
@@ -1412,7 +1538,14 @@ tr {
                 typeof item.description !== "string" ||
                 !item.description.trim() ||
                 !Number.isFinite(Number(item.durationMinutes)) ||
-                Number(item.durationMinutes) < 0
+                Number(item.durationMinutes) < 0 ||
+                (
+                    item.downtimeMinutes !== undefined &&
+                    (
+                        !Number.isFinite(Number(item.downtimeMinutes)) ||
+                        Number(item.downtimeMinutes) < 0
+                    )
+                )
             ) {
                 throw new Error("The report contains an invalid finding.");
             }
@@ -1475,6 +1608,7 @@ tr {
             severity: item.severity,
             category: item.category,
             durationMinutes: Number(item.durationMinutes),
+            downtimeMinutes: Number(item.downtimeMinutes || 0),
             description: item.description,
             action: item.action || ""
         }));
@@ -1550,25 +1684,25 @@ tr {
 
     const exportJsonButton = $("exportJson");
     const importJsonButton = $("importJson");
-    const importJsonFile = $("importJsonFile");
+    const importJsonFileInput = $("importJsonFile");
 
     if (exportJsonButton) {
         exportJsonButton.addEventListener("click", exportJSON);
     }
 
-    if (importJsonButton && importJsonFile) {
+    if (importJsonButton && importJsonFileInput) {
         importJsonButton.addEventListener("click", () => {
-            importJsonFile.click();
+            importJsonFileInput.click();
         });
 
-        importJsonFile.addEventListener("change", () => {
-            const file = importJsonFile.files[0];
+        importJsonFileInput.addEventListener("change", () => {
+            const file = importJsonFileInput.files[0];
 
             if (file) {
                 importJSONFile(file);
             }
 
-            importJsonFile.value = "";
+            importJsonFileInput.value = "";
         });
     }
 

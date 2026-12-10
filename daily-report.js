@@ -6,7 +6,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // =====================================================
 
     const AREAS = [
-        "PAK HYBRYDA", "FA - HYBRYDA", "RCTO PAK", "RCTO FA",
+        "PAK HYBRYDA", "FA - HYBRUDA", "RCTO PAK", "RCTO FA",
         "BODING LINE", "POLY ROOM", "POLY LINEA", "DOCKING A",
         "DOCKING B", "FA-A", "FA-B", "PAK-A", "PAK-B",
         "REPAIR", "SHIPPING", "FRU", "OLAS", "OLCS", "TV'S"
@@ -32,7 +32,7 @@ document.addEventListener("DOMContentLoaded", () => {
         ]
     };
 
-    // ROUND SCHEDULES
+    // ROUND SCHEDULES - DO NOT CHANGE
     const ROUND_SCHEDULES = {
         "First Shift": [
             "06:00 AM",
@@ -68,6 +68,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const JSON_FORMAT = "inventec-it-monitoring-report";
     const JSON_VERSION = 1;
+
+    // LOCAL STORAGE
+    const STORAGE_KEY = "inventec_it_monitoring_draft_v1";
+    let isRestoringDraft = false;
 
     let findings = [];
 
@@ -139,7 +143,6 @@ document.addEventListener("DOMContentLoaded", () => {
         return `${String(number % 12 || 12).padStart(2, "0")}:${minutes} ${number >= 12 ? "PM" : "AM"}`;
     }
 
-    // If no shift is selected, First Shift is used as preview.
     function getRoundCount(selectedShift = shift.value) {
         return (
             ROUND_SCHEDULES[selectedShift]?.length ||
@@ -192,7 +195,6 @@ document.addEventListener("DOMContentLoaded", () => {
     function updateFindingRoundOptions() {
         if (!findingRound) return;
 
-        // Do not assign rounds until the user selects a shift.
         const count = shift.value ? getRoundCount() : 0;
         const previous = Number(findingRound.value);
 
@@ -338,7 +340,6 @@ document.addEventListener("DOMContentLoaded", () => {
         findingSource.value = "Inspection Round";
         findingArea.value = select.dataset.area;
 
-        // Only link a round when a shift is selected.
         findingRound.value = shift.value
             ? select.dataset.round
             : "";
@@ -437,6 +438,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         renderFindings();
         clearFindingForm();
+        saveDraft();
     }
 
     // =====================================================
@@ -446,6 +448,7 @@ document.addEventListener("DOMContentLoaded", () => {
     function removeFinding(id) {
         findings = findings.filter(item => item.id !== id);
         renderFindings();
+        saveDraft();
     }
 
     // =====================================================
@@ -568,7 +571,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
         updateFindingCounters();
     }
-        // =====================================================
+
+    // =====================================================
     // FINDING COUNTERS
     // =====================================================
 
@@ -636,6 +640,141 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // =====================================================
+    // LOCAL STORAGE - AUTO SAVE AND RESTORE
+    // =====================================================
+
+    function saveDraft() {
+        if (isRestoringDraft) return;
+
+        try {
+            const draft = {
+                version: 1,
+                savedAt: new Date().toISOString(),
+                report: collectReportData(),
+                findingForm: {
+                    source: findingSource.value,
+                    area: findingArea.value,
+                    round: findingRound.value,
+                    time: findingTime.value,
+                    severity: findingSeverity.value,
+                    category: findingCategory.value,
+                    duration: findingDuration.value,
+                    downtime: findingDowntime.value,
+                    description: findingDescription.value,
+                    action: findingAction.value
+                }
+            };
+
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(draft));
+        } catch (error) {
+            console.warn("Unable to save the local report draft:", error);
+        }
+    }
+
+    function loadDraft() {
+        let draft;
+
+        try {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (!saved) return false;
+
+            draft = JSON.parse(saved);
+        } catch (error) {
+            console.warn("Unable to read the local report draft:", error);
+            return false;
+        }
+
+        const data = draft?.report;
+
+        if (
+            !data ||
+            !Array.isArray(data.inspection) ||
+            !Array.isArray(data.findings)
+        ) {
+            console.warn("The saved local report draft has an invalid format.");
+            return false;
+        }
+
+        isRestoringDraft = true;
+
+        try {
+            reportDate.value = data.date || getLocalDate();
+            shift.value = TECHNICIANS[data.shift] ? data.shift : "";
+
+            updateTechnicians();
+            buildInspectionTable();
+
+            clockNumber.value = data.clockNumber || "";
+            technician.value = data.technician || "";
+
+            document.querySelectorAll(".status-select").forEach(select => {
+                const area = data.inspection.find(
+                    item => item && item.area === select.dataset.area
+                );
+
+                const round = area?.rounds?.find(
+                    item => Number(item.round) === Number(select.dataset.round)
+                );
+
+                const validStatuses = STATUS_OPTIONS.map(item => item.value);
+
+                if (round && validStatuses.includes(round.status)) {
+                    select.value = round.status;
+                    applyStatusColor(select);
+                }
+            });
+
+            findings = data.findings
+                .filter(item => item && typeof item === "object")
+                .map(item => ({
+                    id: Number.isFinite(Number(item.id)) && item.id !== null
+                        ? Number(item.id)
+                        : Date.now() + Math.random(),
+                    source: item.source || "Manual Report",
+                    area: item.area || "",
+                    round: item.round ? String(item.round) : "",
+                    time: item.time || "",
+                    severity: ["W", "C", "U"].includes(item.severity)
+                        ? item.severity
+                        : "W",
+                    category: item.category || "Other",
+                    durationMinutes: Number(item.durationMinutes) || 0,
+                    downtimeMinutes: Number(item.downtimeMinutes) || 0,
+                    description: item.description || "",
+                    action: item.action || ""
+                }));
+
+            $("summary").value = data.summary || "";
+            $("pending").value = data.pending || "";
+            $("observations").value = data.observations || "";
+
+            const form = draft.findingForm || {};
+            findingSource.value = form.source || "Inspection Round";
+            findingArea.value = form.area || "";
+            findingRound.value = form.round || "";
+            findingTime.value = form.time || getLocalTime();
+            findingSeverity.value = form.severity || "W";
+            findingCategory.value = form.category || "";
+            findingDuration.value = form.duration ?? "";
+            findingDowntime.value = form.downtime ?? "0";
+            findingDescription.value = form.description || "";
+            findingAction.value = form.action || "";
+
+            updateRoundHeaders();
+            updateFindingRoundOptions();
+            updateFindingCounters();
+            renderFindings();
+
+            return true;
+        } catch (error) {
+            console.warn("Unable to restore the local report draft:", error);
+            return false;
+        } finally {
+            isRestoringDraft = false;
+        }
+    }
+
+    // =====================================================
     // VALIDATE REPORT
     // =====================================================
 
@@ -659,7 +798,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         if (!data.technician) {
-            alert("Please select the technician.");
+            alert("Please select the technician name.");
             technician.focus();
             return false;
         }
@@ -1112,7 +1251,8 @@ tr {
 </body>
 </html>`;
     }
-        // =====================================================
+
+    // =====================================================
     // EXPORT PDF
     // =====================================================
 
@@ -1278,44 +1418,21 @@ tr {
 
             const severity = item.severity === "C"
                 ? "Critical"
-                : item.severity === "W"
-                    ? "Warning"
-                    : "Update";
+                : item.severity === "W" ? "Warning" : "Update";
 
             sqlIncidentRows.push([
-                data.date,
-                data.shift,
-                data.clockNumber,
-                data.technician,
-                item.source || "",
-                item.area,
-                item.round ? Number(item.round) : "",
-                item.time || "",
-                severity,
-                item.category,
-                resolution,
-                downtime,
-                downtime > 0 ? "YES" : "NO",
-                item.description,
-                item.action || ""
+                data.date, data.shift, data.clockNumber, data.technician,
+                item.source || "", item.area, item.round ? Number(item.round) : "",
+                item.time || "", severity, item.category,
+                resolution, downtime, downtime > 0 ? "YES" : "NO",
+                item.description, item.action || ""
             ]);
 
-            // Keep every incident, including zero-downtime incidents,
-            // so SQL can distinguish incidents with and without production stops.
             sqlDowntimeRows.push([
-                data.date,
-                data.shift,
-                data.clockNumber,
-                data.technician,
-                item.area,
-                item.round ? Number(item.round) : "",
-                item.time || "",
-                item.category,
-                severity,
-                downtime,
-                resolution,
-                item.description,
-                item.action || ""
+                data.date, data.shift, data.clockNumber, data.technician,
+                item.area, item.round ? Number(item.round) : "",
+                item.time || "", item.category, severity, downtime,
+                resolution, item.description, item.action || ""
             ]);
         });
 
@@ -1369,35 +1486,11 @@ tr {
             { wch: 45 }
         ];
 
-        XLSX.utils.book_append_sheet(
-            workbook,
-            summarySheet,
-            "Report Summary"
-        );
-
-        XLSX.utils.book_append_sheet(
-            workbook,
-            inspectionSheet,
-            "Inspection Data"
-        );
-
-        XLSX.utils.book_append_sheet(
-            workbook,
-            findingsSheet,
-            "Findings Data"
-        );
-
-        XLSX.utils.book_append_sheet(
-            workbook,
-            sqlIncidentsSheet,
-            "SQL_Incidents"
-        );
-
-        XLSX.utils.book_append_sheet(
-            workbook,
-            sqlDowntimeSheet,
-            "SQL_Downtime"
-        );
+        XLSX.utils.book_append_sheet(workbook, summarySheet, "Report Summary");
+        XLSX.utils.book_append_sheet(workbook, inspectionSheet, "Inspection Data");
+        XLSX.utils.book_append_sheet(workbook, findingsSheet, "Findings Data");
+        XLSX.utils.book_append_sheet(workbook, sqlIncidentsSheet, "SQL_Incidents");
+        XLSX.utils.book_append_sheet(workbook, sqlDowntimeSheet, "SQL_Downtime");
 
         XLSX.writeFile(
             workbook,
@@ -1438,7 +1531,8 @@ tr {
 
         URL.revokeObjectURL(url);
     }
-        // =====================================================
+
+    // =====================================================
     // JSON VALIDATION
     // =====================================================
 
@@ -1539,13 +1633,8 @@ tr {
                 !item.description.trim() ||
                 !Number.isFinite(Number(item.durationMinutes)) ||
                 Number(item.durationMinutes) < 0 ||
-                (
-                    item.downtimeMinutes !== undefined &&
-                    (
-                        !Number.isFinite(Number(item.downtimeMinutes)) ||
-                        Number(item.downtimeMinutes) < 0
-                    )
-                )
+                (item.downtimeMinutes !== undefined &&
+                    (!Number.isFinite(Number(item.downtimeMinutes)) || Number(item.downtimeMinutes) < 0))
             ) {
                 throw new Error("The report contains an invalid finding.");
             }
@@ -1579,7 +1668,6 @@ tr {
         clockNumber.value = data.clockNumber || "";
         technician.value = data.technician || "";
 
-        // Restore inspection values without triggering finding forms.
         document.querySelectorAll(".status-select").forEach(select => {
             const area = data.inspection.find(
                 item => item.area === select.dataset.area
@@ -1595,7 +1683,6 @@ tr {
             }
         });
 
-        // Restore findings.
         findings = data.findings.map(item => ({
             id: Number.isFinite(Number(item.id)) && item.id !== null
                 ? Number(item.id)
@@ -1621,6 +1708,7 @@ tr {
         renderFindings();
         updateRoundHeaders();
         updateFindingRoundOptions();
+        saveDraft();
     }
 
     // =====================================================
@@ -1665,11 +1753,27 @@ tr {
     shift.addEventListener("change", () => {
         updateTechnicians();
         buildInspectionTable();
+        saveDraft();
+    });
+
+    document.addEventListener("input", event => {
+        if (event.target.matches("input, textarea, select")) {
+            saveDraft();
+        }
+    });
+
+    document.addEventListener("change", event => {
+        if (event.target.matches("input, textarea, select")) {
+            saveDraft();
+        }
     });
 
     $("saveFinding").addEventListener("click", addFinding);
 
-    $("cancelFinding").addEventListener("click", clearFindingForm);
+    $("cancelFinding").addEventListener("click", () => {
+        clearFindingForm();
+        saveDraft();
+    });
 
     findingsList.addEventListener("click", event => {
         const button = event.target.closest(".remove-finding");
@@ -1684,25 +1788,25 @@ tr {
 
     const exportJsonButton = $("exportJson");
     const importJsonButton = $("importJson");
-    const importJsonFileInput = $("importJsonFile");
+    const importJsonFile = $("importJsonFile");
 
     if (exportJsonButton) {
         exportJsonButton.addEventListener("click", exportJSON);
     }
 
-    if (importJsonButton && importJsonFileInput) {
+    if (importJsonButton && importJsonFile) {
         importJsonButton.addEventListener("click", () => {
-            importJsonFileInput.click();
+            importJsonFile.click();
         });
 
-        importJsonFileInput.addEventListener("change", () => {
-            const file = importJsonFileInput.files[0];
+        importJsonFile.addEventListener("change", () => {
+            const file = importJsonFile.files[0];
 
             if (file) {
                 importJSONFile(file);
             }
 
-            importJsonFileInput.value = "";
+            importJsonFile.value = "";
         });
     }
 
@@ -1726,10 +1830,12 @@ tr {
     );
 
     updateTechnicians();
-
-    // Always build the inspection table, even without a selected shift.
     buildInspectionTable();
 
     updateFindingCounters();
     renderFindings();
+
+    if (!loadDraft()) {
+        saveDraft();
+    }
 });
